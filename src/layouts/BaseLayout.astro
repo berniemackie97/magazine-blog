@@ -1,4 +1,5 @@
 ---
+import displayFont from "@fontsource/archivo-black/files/archivo-black-latin-400-normal.woff2?url";
 import Analytics from "@vercel/analytics/astro";
 import SiteHeader from "../components/site/SiteHeader.astro";
 import SiteFooter from "../components/site/SiteFooter.astro";
@@ -42,6 +43,7 @@ const scheme = publication?.theme.scheme ?? "light";
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" as="font" type="font/woff2" href={displayFont} crossorigin="anonymous" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {!preview && <link rel="canonical" href={canonical} />}

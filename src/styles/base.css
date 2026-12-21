@@ -48,6 +48,7 @@ a {
 }
 
 :focus-visible {
+  box-shadow: 0 0 0 4px var(--ink);
   outline: 3px solid var(--lemon);
   outline-offset: 3px;
 }
@@ -69,4 +70,11 @@ a {
   font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }

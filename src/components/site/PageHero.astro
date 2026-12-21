@@ -24,25 +24,30 @@ const { title, highlight, lede } = Astro.props;
   .hero {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    gap: 16px 40px;
-    padding: 40px 0;
+    gap: 30px 40px;
+    padding: clamp(28px, 4vw, 52px) 0;
   }
 
   .copy {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 18px;
+    min-width: 0;
+    flex: 1 1 480px;
+    container-type: inline-size;
   }
 
   h1 {
     margin: 0;
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(2.75rem, 7vw, 5.5rem);
+    font-size: min(10.5cqi, 5.5rem);
     line-height: 0.92;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.05em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
     text-transform: uppercase;
   }
 
@@ -54,7 +59,7 @@ const { title, highlight, lede } = Astro.props;
   p {
     max-width: 30em;
     margin: 0;
-    font-size: 1.1875rem;
+    font-size: clamp(1rem, 1.6vw, 1.1875rem);
     line-height: 1.5;
     color: var(--ink-soft);
   }

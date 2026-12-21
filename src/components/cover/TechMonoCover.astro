@@ -19,6 +19,15 @@ const longestWord = Math.max(...model.title.split(/\s+/).map((w) => w.length), 1
   </div>
   <span class="title" style={`--longest:${longestWord}`}>{model.title.toUpperCase()}</span>
   {model.dek && <span class="dek">{model.dek}</span>}
+  <svg class="signal" viewBox="0 0 240 88" aria-hidden="true" fill="none">
+    <g stroke="currentColor" stroke-width="1.5">
+      {Array.from({ length: 10 }, (_, i) => (
+        <path d={`M0 ${55+i*3} L45 ${43+i*4} L78 ${53+i*3} L125 ${4+i*7} L161 ${42+i*4} L186 ${23+i*5} L240 ${54+i*3}`} />
+      ))}
+    </g>
+    <path stroke="var(--cover-accent)" stroke-dasharray="3 3" d="M125 0v88M0 4h240" />
+    <circle cx="125" cy="4" r="4" fill="var(--cover-accent)" />
+  </svg>
   <div class="bottom">
     {
       model.lines.length > 0 && (
@@ -84,13 +93,20 @@ const longestWord = Math.max(...model.title.split(/\s+/).map((w) => w.length), 1
     /* Archivo Black caps run ~0.78em wide; 82cqi is the usable line length. */
     font-size: min(18cqi, calc(82cqi / (var(--longest) * 0.78)));
     line-height: 0.95;
-    color: #e6edf3;
+    color: var(--cover-ink);
   }
 
   .dek {
     margin-top: 3cqi;
     font-size: 4.8cqi;
-    color: #8b949e;
+    color: color-mix(in srgb, var(--cover-ink) 80%, var(--cover-paper));
+  }
+
+  .signal {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    color: var(--cover-spine);
   }
 
   .bottom {
@@ -106,7 +122,7 @@ const longestWord = Math.max(...model.title.split(/\s+/).map((w) => w.length), 1
   }
 
   .lines span {
-    color: #58a6ff;
+    color: var(--cover-spine);
   }
 
   .foot {
@@ -118,6 +134,6 @@ const longestWord = Math.max(...model.title.split(/\s+/).map((w) => w.length), 1
 
   .meta {
     font-size: 4.2cqi;
-    color: #8b949e;
+    color: color-mix(in srgb, var(--cover-ink) 80%, var(--cover-paper));
   }
 </style>

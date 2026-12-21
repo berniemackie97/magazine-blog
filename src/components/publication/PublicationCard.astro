@@ -1,6 +1,5 @@
 ---
 import type { Shelf } from "../../lib/content/rack";
-import { tiltFor } from "../../lib/tilt";
 import { urls } from "../../lib/urls";
 import Cover from "../cover/Cover.astro";
 
@@ -14,7 +13,7 @@ const articleCount = items.reduce((sum, item) => sum + item.posts.length, 0);
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 ---
 
-<article class="card" style={`--tilt:${tiltFor(publication.id, 1.2)}deg`}>
+<article class="card">
   <div class="cover">
     {latest ? <Cover item={latest} /> : <div class="blank" aria-hidden="true"></div>}
   </div>
@@ -36,7 +35,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
     padding: 24px;
     background: var(--note);
     box-shadow: 0 12px 24px rgb(0 0 0 / 0.18);
-    transform: rotate(var(--tilt));
+    border-top: 3px solid var(--ink);
   }
 
   /* The whole card is clickable through the heading link. */
@@ -48,6 +47,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
   .cover {
     flex: 0 0 150px;
+    align-self: flex-start;
     filter: drop-shadow(6px 6px 0 rgb(0 0 0 / 0.3));
     transition: transform var(--dur-lift) var(--ease-lift);
   }
@@ -80,6 +80,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
     font-family: var(--font-display);
     font-weight: 400;
     font-size: 1.75rem;
+    overflow-wrap: anywhere;
     line-height: 1;
   }
 

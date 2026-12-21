@@ -1044,25 +1044,28 @@ dialog h2 {
     font-size: 23px;
   }
   .workspace-label,
-  .sidebar-bottom {
+  .sidebar-bottom:not(:has(form)) {
     display: none;
   }
   .studio-nav {
     flex-direction: row;
-    overflow: auto;
-    margin-top: 17px;
+    flex-wrap: wrap;
+    margin-top: 12px;
     gap: 3px;
   }
   .studio-nav button {
-    padding: 9px 10px;
-    font-size: 11px;
+    padding: 8px;
+    gap: 5px;
+    font-size: 12px;
     white-space: nowrap;
   }
   .studio-nav button > span:first-child {
     display: none;
   }
+  .sidebar-bottom { padding: 0; }
+  .identity { margin-top: 8px; padding-top: 8px; }
   .nav-count {
-    font-size: 9px;
+    font-size: 10px;
   }
   .studio-topbar {
     padding: 20px;

@@ -36,13 +36,13 @@ const { title, checklist = false, items = [] } = Astro.props;
 <style>
   .callout {
     position: relative;
-    max-width: 420px;
+    max-width: min(420px, 100% - 20px);
     margin: 2rem auto 2.5rem;
     padding: 24px 22px 18px;
     background: var(--note);
     color: var(--ink);
     box-shadow: 0 10px 20px rgb(0 0 0 / 0.35);
-    transform: rotate(1.5deg);
+    transform: rotate(1deg);
   }
 
   .tape {

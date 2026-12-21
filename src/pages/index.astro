@@ -18,6 +18,13 @@ const [fresh, shelves, latest] = await Promise.all([
   getPublicationShelves({ featuredOnly: true }),
   getPostListings({ limit: 5 }),
 ]);
+const featured = new Set(fresh.map(({ issue }) => issue.key));
+const remaining = shelves
+  .map(({ publication, items }) => ({
+    publication,
+    items: items.filter(({ issue }) => !featured.has(issue.key)),
+  }))
+  .filter(({ items }) => items.length);
 ---
 
 <BaseLayout>
@@ -28,9 +35,9 @@ const [fresh, shelves, latest] = await Promise.all([
     </PageHero>
 
     <RackFrame id="rack">
-      <Shelf id="fresh" label="Fresh off the press" tone="lemon" items={fresh} />
+      {fresh.length > 0 && <Shelf id="fresh" label="Fresh off the press" tone="lemon" items={fresh} />}
       {
-        shelves.map(({ publication, items }) => (
+        remaining.map(({ publication, items }) => (
           <Shelf
             id={publication.id}
             label={publication.name}

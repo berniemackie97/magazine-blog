@@ -7,6 +7,7 @@ import { matchesFilters, type FilterState } from "../lib/filters";
 export function initArchiveFilters(form: HTMLFormElement): void {
   const list = document.getElementById(form.dataset.target ?? "");
   const status = form.querySelector<HTMLElement>("[data-count]");
+  const reset = form.querySelector<HTMLButtonElement>("[data-clear-filters]");
   if (!list) return;
 
   const items = Array.from(list.querySelectorAll<HTMLElement>("[data-filter-item]"));
@@ -28,9 +29,15 @@ export function initArchiveFilters(form: HTMLFormElement): void {
       if (match) visible++;
     }
     if (status) status.textContent = `${visible} of ${items.length} articles`;
+    if (reset) reset.hidden = !Object.values(state).some(Boolean);
     writeToUrl(state);
   };
 
+  reset?.addEventListener("click", () => {
+    form.reset();
+    apply();
+    form.querySelector("select")?.focus();
+  });
   form.addEventListener("change", apply);
   form.addEventListener("submit", (event) => event.preventDefault());
   apply();

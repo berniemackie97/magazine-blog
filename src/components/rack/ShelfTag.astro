@@ -4,26 +4,25 @@ interface Props {
   label: string;
   note?: string;
   tone?: "note" | "lemon";
-  tilt?: number;
   /** Turns the tag into a link, e.g. to the publication's full run. */
   href?: string;
 }
 
-const { id, label, note, tone = "note", tilt = -1.5, href } = Astro.props;
+const { id, label, note, tone = "note", href } = Astro.props;
 ---
 
-<h2 id={id} class:list={["tag", tone]} style={`--tilt:${tilt}deg`}>
+<h2 id={id} class:list={["tag", tone]}>
   {
     href ? (
       <a href={href}>
         {label}
-        {note && <span class="note">{` · ${note}`}</span>}
+        {note && <span class="note">{note}</span>}
         <span class="arrow" aria-hidden="true">{" →"}</span>
       </a>
     ) : (
       <>
         {label}
-        {note && <span class="note">{` · ${note}`}</span>}
+        {note && <span class="note"> · {note}</span>}
       </>
     )
   }
@@ -31,52 +30,38 @@ const { id, label, note, tone = "note", tilt = -1.5, href } = Astro.props;
 
 <style>
   .tag {
-    position: absolute;
-    top: -16px;
-    left: 32px;
-    z-index: 4;
-    width: fit-content;
-    max-width: calc(100% - 64px);
     margin: 0;
-    padding: 6px 14px 8px;
-    font-family: var(--font-hand);
-    font-weight: 700;
-    font-size: 1.375rem;
-    line-height: 1;
-    color: var(--ink);
-    box-shadow: 0 3px 6px rgb(0 0 0 / 0.3);
-    transform: rotate(var(--tilt));
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--wood-highlight);
+    font: 600 0.875rem/1.4 var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--paper);
+    overflow-wrap: anywhere;
   }
 
+  .lemon, a:is(:hover, :focus-visible) { color: var(--lemon); }
+
   a {
-    display: inline-flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
     align-items: center;
-    min-height: 32px;
+    gap: 6px 18px;
+    min-height: var(--tap);
     text-decoration: none;
   }
 
-  /* Expand the hit area to the tag's padding box. */
-  a::after {
-    content: "";
-    position: absolute;
-    inset: -6px;
+  .tag span.note {
+    color: var(--newsprint-edge);
+    font-size: 0.75rem;
+    letter-spacing: 0;
+    text-transform: none;
   }
 
-  .tag:has(a):hover {
-    background: var(--lemon);
-  }
-
-  .note {
-    font-size: 1.125rem;
-    font-weight: 500;
-  }
-
-  .tag.note {
-    background: var(--note);
-  }
-
-  .tag.lemon {
-    background: var(--lemon);
+  .arrow { grid-column: 3; grid-row: 1; font-size: 1.4rem; }
+  @media (max-width: 640px) {
+    a { grid-template-columns: 1fr auto; gap: 0 8px; }
+    .arrow { grid-column: 2; }
+    a .note { grid-column: 1 / -1; }
   }
 </style>

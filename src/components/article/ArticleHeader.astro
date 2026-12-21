@@ -58,7 +58,7 @@ const difficulty = post.difficulty === "all" ? "All levels" : post.difficulty;
     flex-wrap: wrap;
     align-items: flex-end;
     gap: 24px 48px;
-    padding: 48px 0 40px;
+    padding: clamp(24px, 4vw, 48px) 0 clamp(22px, 3vw, 40px);
     border-bottom: 4px solid var(--page-text);
   }
 
@@ -67,9 +67,10 @@ const difficulty = post.difficulty === "all" ? "All levels" : post.difficulty;
     margin: 0;
     font-family: var(--page-heading-font);
     font-weight: 400;
-    font-size: clamp(2.75rem, 7vw, 6rem);
-    line-height: 0.92;
-    letter-spacing: -0.01em;
+    font-size: clamp(2.375rem, 6.2vw, 5.25rem);
+    overflow-wrap: anywhere;
+    line-height: 1;
+    letter-spacing: -0.035em;
     text-wrap: balance;
   }
 
@@ -86,6 +87,6 @@ const difficulty = post.difficulty === "all" ? "All levels" : post.difficulty;
   .meta {
     margin: 10px 0 0;
     font-size: 0.6875rem;
-    color: var(--page-accent-alt);
+    color: color-mix(in srgb, var(--page-accent-alt), var(--page-text) 25%);
   }
 </style>

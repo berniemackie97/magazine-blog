@@ -35,7 +35,10 @@ const fields = [
       </label>
     ))
   }
-  <p class="count mono-label" role="status" aria-live="polite" data-count></p>
+  <div class="count">
+    <span class="mono-label" role="status" data-count></span>
+    <button type="button" data-clear-filters hidden>Clear filters</button>
+  </div>
 </form>
 
 <script>
@@ -79,7 +82,21 @@ const fields = [
   }
 
   .count {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--tap);
     flex-basis: 100%;
     margin: 0;
+  }
+  button {
+    border: 0;
+    background: none;
+    font: 700 0.9375rem var(--font-body);
+    color: var(--coral-ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    min-height: var(--tap);
+    cursor: pointer;
   }
 </style>

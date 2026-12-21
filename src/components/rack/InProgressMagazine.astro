@@ -22,7 +22,7 @@ const Tag = href ? "a" : "div";
 <style>
   .slot {
     flex: 0 0 auto;
-    width: clamp(160px, 42vw, 208px);
+    width: min(100%, 240px);
     list-style: none;
   }
 
@@ -50,8 +50,8 @@ const Tag = href ? "a" : "div";
 
   .stamp {
     padding: 6px 10px;
-    border: 3px solid var(--coral-ink);
-    color: var(--coral-ink);
+    border: 3px solid var(--wood-dark);
+    color: var(--wood-dark);
     font-family: var(--font-display);
     font-size: 1.25rem;
     letter-spacing: 0.04em;
@@ -78,6 +78,6 @@ const Tag = href ? "a" : "div";
 
   a.wrap:hover,
   a.wrap:focus-visible {
-    transform: translateY(-34px) rotate(0deg);
+    transform: translateY(-8px) rotate(0deg);
   }
 </style>

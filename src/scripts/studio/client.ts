@@ -693,6 +693,7 @@ function modal(
   $("dialog-submit").textContent = submit;
   $("dialog-submit").hidden = !action;
   $("dialog-body").replaceChildren();
+  $("dialog-error").hidden = true;
   dialogSubmit = action;
   dialog.showModal();
 }
@@ -759,6 +760,7 @@ function createEntry(): void {
         () => {},
       ),
     );
+  dialog.querySelector("input")?.focus();
 }
 function wordCount(): void {
   const words = sourceEditor.value.trim().split(/\s+/).filter(Boolean).length;
@@ -1377,7 +1379,16 @@ function wire(): void {
   $("dialog-form").addEventListener("submit", (event) => {
     event.preventDefault();
     void busy($("dialog-submit"), async () => {
-      await dialogSubmit?.();
+      const message = $("dialog-error");
+      message.hidden = true;
+      try {
+        await dialogSubmit?.();
+      } catch (error) {
+        if (!dialog.open) throw error;
+        message.textContent = error instanceof Error ? error.message : "The request failed.";
+        message.hidden = false;
+        message.scrollIntoView({ block: "nearest" });
+      }
     });
   });
   $("validate").addEventListener(
@@ -1407,7 +1418,7 @@ function wire(): void {
       current
     ) {
       event.preventDefault();
-      void save(true);
+      if (!dialog.open) void save(true);
     }
   });
   window.addEventListener("beforeunload", (event) => {

@@ -54,11 +54,11 @@ const kicker = [publication.name, issueTitle].filter(Boolean).join(" · ");
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 12px;
-    padding: 14px 0;
+    padding: 22px 0;
     text-decoration: none;
   }
 
-  a:hover .headline {
+  a:is(:hover, :focus-visible) .headline {
     text-decoration: underline;
     text-underline-offset: 4px;
   }
@@ -91,5 +91,9 @@ const kicker = [publication.name, issueTitle].filter(Boolean).join(" · ");
     gap: 2px;
     font-size: 0.6875rem;
     color: var(--ink-soft);
+  }
+  @media (max-width: 540px) {
+    a { grid-template-columns: 1fr; }
+    .meta { flex-direction: row; gap: 12px; }
   }
 </style>

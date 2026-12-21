@@ -1,4 +1,5 @@
 ---
+import { formatDate } from "../../lib/dates";
 import { issueLabel } from "../../lib/content/issues";
 import type { RackItem } from "../../lib/content/types";
 import { tiltFor } from "../../lib/tilt";
@@ -18,35 +19,84 @@ const label = `${publication.name}: ${issue.title}, ${issueLabel(issue)}`;
 
 <li class="slot" style={`--tilt:${tiltFor(`${shelfKey}:${issue.key}`)}deg`}>
   <a class="magazine" href={urls.issue(publication.id, issue.slug)} aria-label={label}>
-    <Cover item={item} />
+    <div class="jacket"><Cover item={item} /></div>
+    <div class="caption">
+      <span class="mono-label">{publication.name}</span>
+      <h3>{issue.title}</h3>
+      <span class="edition">{issueLabel(issue)} <time datetime={issue.date}>{formatDate(issue.date, "short")}</time></span>
+      {issue.editorNote && <p>{issue.editorNote}</p>}
+      <span class="open">Open issue →</span>
+    </div>
   </a>
 </li>
 
 <style>
   .slot {
-    flex: 0 0 auto;
-    width: clamp(160px, 42vw, 208px);
     list-style: none;
+    container-type: inline-size;
   }
 
   .magazine {
-    display: block;
-    transform: rotate(var(--tilt));
-    transform-origin: 50% 100%;
-    filter: drop-shadow(0 10px 10px rgb(0 0 0 / 0.45));
-    transition:
-      transform var(--dur-lift) var(--ease-lift),
-      filter var(--dur-lift) var(--ease-lift);
+    display: grid;
+    grid-template-columns: min(46%, 270px) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(16px, 5cqi, 48px);
+    color: var(--paper);
+    text-decoration: none;
   }
 
-  .magazine:hover,
-  .magazine:focus-visible {
-    transform: translateY(-34px) rotate(0deg);
-    filter: drop-shadow(0 26px 22px rgb(0 0 0 / 0.55));
+  .jacket {
+    transform: rotate(calc(var(--tilt) * 0.45));
+    transition: transform var(--dur-lift) var(--ease-lift);
+    box-shadow: 2px 2px var(--newsprint-edge), 4px 4px var(--ink-soft), 0 12px 16px rgb(0 0 0 / 38%);
   }
 
-  .magazine:focus-visible {
-    outline: 3px solid var(--lemon);
-    outline-offset: 4px;
+  .caption {
+    max-width: 32rem;
+    overflow-wrap: anywhere;
+  }
+
+  .mono-label, .edition {
+    font: 500 0.75rem/1.5 var(--font-mono);
+    color: var(--newsprint-edge);
+  }
+
+  time { display: inline-block; }
+  time::before { content: " · "; }
+
+  h3 {
+    margin: 10px 0 6px;
+    font: 400 clamp(1.375rem, 6cqi, 3rem)/1 var(--font-display);
+    letter-spacing: -0.035em;
+  }
+
+  p {
+    margin: 16px 0 0;
+    font-size: 1rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .open {
+    display: inline-block;
+    margin-top: 18px;
+    font-weight: 700;
+    color: var(--lemon);
+  }
+
+  .magazine:is(:hover, :focus-visible) .open {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .magazine:is(:hover, :focus-visible) .jacket { transform: translateY(-8px); }
+  }
+
+  @container (max-width: 420px) {
+    p, time::before { display: none; }
+    time { display: block; }
+    .open { font-size: 0.9rem; margin-top: 10px; }
+    .mono-label { letter-spacing: 0.04em; }
   }
 </style>

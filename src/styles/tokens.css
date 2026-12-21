@@ -1,7 +1,7 @@
 /* Design tokens. Components read these; nothing else defines raw values. */
 :root {
   /* Shop */
-  --wall: #e4d9c6;
+  --wall: #efe9dd;
   --wall-seam: rgb(0 0 0 / 0.035);
   --wood-dark: #2b1d14;
   --wood: #3b281b;
@@ -37,7 +37,7 @@
 
   /* Motion */
   --ease-lift: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --dur-lift: 350ms;
+  --dur-lift: 220ms;
 
   /* Page theme defaults (publication pages override these inline) */
   --page-bg: var(--wall);

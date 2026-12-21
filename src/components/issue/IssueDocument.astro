@@ -102,7 +102,8 @@ const description =
     margin: 28px 0 0;
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(3.25rem, 7vw, 5.75rem);
+    font-size: min(15cqi, 5rem);
+    letter-spacing: -0.045em;
     line-height: 0.9;
     text-transform: uppercase;
   }
@@ -137,7 +138,7 @@ const description =
       box-shadow 150ms;
   }
 
-  .start:hover {
+  .start:is(:hover, :focus-visible) {
     transform: translate(-2px, -2px);
     box-shadow: 6px 6px 0 var(--page-text);
   }

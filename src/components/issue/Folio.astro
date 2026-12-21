@@ -18,12 +18,17 @@ const { page, side, label } = Astro.props;
     position: absolute;
     left: clamp(20px, 4vw, 44px);
     right: clamp(20px, 4vw, 44px);
-    bottom: 20px;
+    bottom: 14px;
+    gap: 16px;
+    padding-top: 8px;
+    border-top: 1px solid var(--page-border);
     display: flex;
     justify-content: space-between;
     font-size: 0.6875rem;
     color: var(--page-muted);
   }
+
+  .folio span + span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
   .right {
     flex-direction: row-reverse;

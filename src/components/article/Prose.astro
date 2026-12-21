@@ -7,7 +7,8 @@
 <style is:global>
   .prose {
     font-family: var(--page-body-font);
-    font-size: 1.125rem;
+    font-size: clamp(1.0625rem, 1.6vw, 1.1875rem);
+    overflow-wrap: anywhere;
     line-height: 1.75;
     color: var(--page-text);
   }
@@ -37,13 +38,13 @@
   }
 
   .prose p,
-  .prose ul,
-  .prose ol {
+  .prose :where(ul),
+  .prose :where(ol) {
     margin: 0 0 1.25rem;
   }
 
-  .prose ul,
-  .prose ol {
+  .prose :where(ul),
+  .prose :where(ol) {
     padding-left: 1.25rem;
   }
 
@@ -51,7 +52,7 @@
     color: var(--page-accent);
   }
 
-  .prose a {
+  .prose :where(a) {
     color: var(--page-accent);
     text-underline-offset: 3px;
   }

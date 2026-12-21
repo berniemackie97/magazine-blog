@@ -94,4 +94,11 @@ const pathname = Astro.url.pathname;
     color: var(--lemon);
     text-decoration-line: underline;
   }
+  @media (max-width: 600px) {
+    .bar { gap: 0; justify-content: center; padding-top: 6px; }
+    nav { width: 100%; }
+    ul { justify-content: space-between; gap: 0; }
+    nav a { font-size: 0.75rem; padding: 0 4px; }
+    .brand-name { font-size: 1.125rem; }
+  }
 </style>
