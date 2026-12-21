@@ -1,0 +1,81 @@
+---
+publication: field-guide
+section: build
+format: feature
+difficulty: advanced
+publishedAt: "2026-12-21"
+headline: "The CMS is in the repo, and the MDX policy runs it"
+dek: "Building a custom editor into a static blog pays off when the content contract is narrow. You still end up owning OAuth cookies, Git plumbing, and a release desk."
+summary: ""
+tags:
+  - astro
+  - mdx
+  - cms
+draft: false
+order: 1
+coverPriority: 9
+---
+
+Hit `/studio` on The Rack without a valid session cookie and you get a plain `404 Not found`. Hit `/studio/preview` or `/api/studio/auth/login` when `CMS_ENABLED` is anything other than `true`, or from the wrong origin, and you get the same `404`. There is no public login page waiting for scanners to poke at. That check in `src/middleware.ts` was the first constraint I wrote for Studio, and it shaped the rest of the build.
+
+The blog already kept its content in the repository: MDX posts alongside JSON files for publications and issues. Public pages stay prerendered and never ship the Studio client bundle; `scripts/testing/studio-production.mjs` asserts that no built HTML page or sitemap mentions `/studio`. The editor, API, OAuth routes, and authenticated previews run as server-rendered Node endpoints beside the static site.
+
+A hosted CMS would have given me a nicer toolbar on day one. What I needed was a hard boundary on what can land in an `.mdx` file and a publishing path that ends in a reviewed Git commit. The file carrying the most weight in the whole feature is `src/lib/studio/mdx-policy.ts`.
+
+## The MDX policy is the contract
+
+`mdx-policy.ts` runs as a remark plugin during both Studio validation and the Astro build. It walks the parsed MDX tree and rejects anything it cannot reduce to a literal or validate against a registered component schema:
+
+- Any `mdxjsEsm` node fails. Imports and exports are banned; articles only use the site's registered components.
+- Expressions may contain only literal strings, numbers, booleans, null, arrays, plain objects, and unary `+` or `-` on a numeric literal. No member access, no function calls.
+- Any attribute starting with `on` (case-insensitive) is rejected, along with `set:html`, `set:text`, `style`, `srcdoc`, `dangerouslySetInnerHTML`, and anything containing a colon.
+- `href`, `src`, `poster`, and `action` must be string literals that pass `safeUrl`. The same check runs on `href`, `src`, and `poster` keys inside object props, plus every `url` node the parser emits.
+- Object literals cannot use `__proto__`, `constructor`, or `prototype` as keys. Computed keys and methods are out too.
+- Element names must be one of the seven magazine components in `src/lib/content/component-schema.ts` (`Callout`, `PullQuote`, `ResourceGrid`, `ResourceCard`, `CollapsibleSection`, `CaptionedFigure`, `CaptionedVideo`) or one of 34 fixed HTML tags.
+- Props on a registered component are parsed with the same Zod schema the Astro component expects. A bad prop fails before render with the prop path and error message.
+
+Every line below is refused before a save ever hits disk or GitHub:
+
+```mdx
+import { thing } from "../elsewhere";
+
+<CaptionedFigure src="javascript:alert(1)" alt="Bad URL" />
+
+<Callout title={items.length} />
+```
+
+You can still write a boring post. You cannot write one that imports a module, wires an event handler, or slips a `javascript:` URL into an image prop. When the repo owns both the components and the editor, that parser rule buys more peace of mind than any rich-text toolbar.
+
+## An editor that treats its own worker as a hint
+
+CodeMirror 6 handles the text surface: Markdown and JSX highlighting, fenced-code languages, line wrapping, search, and autocomplete generated directly from `componentSchemas`. Modal forms insert magazine blocks when you do not want to type JSX by hand.
+
+Formatting on `Cmd/Ctrl+Shift+F` runs inside `src/scripts/studio/editor.worker.ts` using `remark-parse`, `remark-mdx`, `remark-gfm`, and `remark-stringify`, calling Prettier's `json5` parser on JSX expression props. The worker validates the formatted output through `mdxPolicy` before returning it, drops the result if you typed while it was working, and applies the change as one undoable edit. It never runs automatically on save.
+
+The same worker lints MDX 450 milliseconds after you pause typing and throws away stale results from earlier document versions. It never evaluates article code. Even so, the client treats worker diagnostics as convenience, not authority.
+
+Autosave fires 1.6 seconds after an edit and sends the draft to the server, which runs full snapshot validation before accepting a write. Every keystroke also writes a browser recovery copy to `localStorage`, scoped to the editor login, collection, and entry ID, kept for seven days. A failed save—whether bad MDX, a broken relationship, or a `409` revision conflict—never clears that copy. If another edit moved the server revision ahead, saving stops; you refresh, explicitly recover the browser copy, reconcile it against the current file, and save manually. Autosave stays paused while a recovered draft is open so nothing overwrites newer content silently.
+
+## Local files, GitHub branches, and the release desk
+
+Local authoring runs through `npm run studio`, which spawns `astro dev` bound strictly to `127.0.0.1` with `RACK_STUDIO_LOCAL=1`. Plain `npm run dev` keeps Studio off. `src/lib/studio/auth.ts` requires dev mode, that flag, a `127.0.0.1` host, and a loopback client address, while `astro.config.mjs` turns off Vite HMR and the Astro dev toolbar so saving a file does not reload the editor under your cursor. Every local save writes the previous file contents to `.studio/history/` (gitignored) before atomically renaming a temp file into place. That history gives you quick rollbacks; Git is still the backup.
+
+Local publishing stays strict about branch hygiene. `startLocalRelease` in `src/lib/studio/releases.ts` requires the configured base branch, refuses to run if any modified file sits outside content or media paths, runs `npm run check`, `npm run test`, and `npm run build`, commits under a `[studio]` prefix, and pushes. If the push fails after the commit lands, the commit stays local. Retrying can push earlier `[studio]` commits, while any unrelated unpublished code commit blocks the release.
+
+Hosted editing swaps `LocalStore` for `GitHubStore`. Saves create blobs, trees, and commits through the Git Data API onto `cms/editorial`, never touching paths outside `src/content/` and `public/`. Syncing merges the base branch into `cms/editorial` and stops on conflicts instead of guessing. The release desk opens or reuses an editorial pull request against the base branch, then refuses to merge until the `verify` GitHub Actions check succeeds, every other reported check and status is green, the PR is mergeable and clean, and the head SHA still matches what you reviewed.
+
+Vercel handles the actual deployment once the PR merges. `scripts/vercel-ignore.mjs` exits `0` on `cms/editorial` so Vercel skips public branch deploys for drafts, keeping unpublished work behind authenticated Studio previews.
+
+Sign-in stays just as narrow. `/api/studio/auth/login` sets a ten-minute AES-256-GCM encrypted OAuth state cookie (`__Host-rack_studio_oauth`). The callback verifies the state with `timingSafeEqual`, checks the GitHub login against `CMS_ALLOWED_USERS`, confirms the account has `push` permission on the repo, and seals the GitHub token into `__Host-rack_studio` (`Secure`, `HttpOnly`, `SameSite=Lax`, eight-hour lifetime). The token never touches browser JavaScript or `localStorage`. Rotating `CMS_SESSION_SECRET` signs everyone out on the next request.
+
+## What owning the plumbing costs
+
+Explicit publishing is the first annoyance. `publishedAt` is display metadata, and `order` and `coverPriority` only affect sorting and cover picks. Nothing publishes on a timer unless I wire up an external trigger.
+
+A public repository is a bigger constraint. Putting a draft on `cms/editorial` keeps it off the live site, not secret. Anything genuinely private does not belong in this repo at all.
+
+Deletion is strict too. There is no trash bin, and `service.ts` blocks deleting a publication, issue, or uploaded image if any saved entry still references it. Restoring an older revision always flips a post back to `draft: true` or an issue to `visibility: "draft"`, re-validates the whole library, and records a new revision.
+
+Then there is the code footprint: `auth.ts`, `content.ts`, `github.ts`, `lock.ts`, `mdx-policy.ts`, `preview.ts`, `releases.ts`, `service.ts`, and `store.ts` on the server, plus a 1,400-line client managing forms, autosave races, recovery, uploads, and release polling. None of the server modules leak into the browser bundle, and preview compiles constrained MDX through the same document components that render public pages. Still, that is a lot of machinery for a tiny list of editors. For a generic blog, a hosted CMS wins easily. For a repo with custom magazine components and strict content invariants, the contract pays for the code.
+
+One piece is still untested in anger. `scripts/testing/studio-production.mjs` loads the built Vercel serverless entry and runs auth, writes, conflicts, unsafe-MDX rejection, WebP image re-encoding, CSRF checks, release gating, and all three preview types against an in-process GitHub API fixture. The gates work against the mock. Real GitHub OAuth, live branch protections, and a full Vercel deploy after a Studio merge still need their first real edition to prove they hold up end to end.
