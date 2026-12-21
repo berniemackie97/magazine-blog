@@ -78,3 +78,32 @@ a {
     animation: none !important;
   }
 }
+
+::selection {
+  background: var(--lemon);
+  color: var(--ink);
+}
+
+/* Keep full document navigation, history and scroll restoration native. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  ::view-transition-group(*) {
+    animation-duration: 410ms;
+    animation-timing-function: var(--ease-lift);
+  }
+
+  ::view-transition-old(root) { animation: ink-out 250ms ease-in both; }
+  ::view-transition-new(root) { animation: ink-in 350ms ease-out both; }
+  html[data-backdrop="counter"]::view-transition-new(root) {
+    transform-origin: left center;
+    animation: turn-in 410ms var(--ease-lift) both;
+  }
+
+  @keyframes ink-out { to { opacity: 0; } }
+  @keyframes ink-in { from { opacity: 0; } }
+  @keyframes turn-in {
+    from { opacity: 0; transform: perspective(1500px) rotateY(-13deg); }
+    45% { opacity: 1; }
+  }
+}

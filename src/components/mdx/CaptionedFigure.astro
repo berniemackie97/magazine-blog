@@ -19,6 +19,7 @@ const { src, alt, width, height } = Astro.props;
 
 <style>
   .figure {
+    counter-increment: figure;
     margin: 2.5rem 0;
     padding: 10px 10px 0;
     background: var(--paper);
@@ -38,4 +39,16 @@ const { src, alt, width, height } = Astro.props;
     line-height: 1.25;
     color: var(--ink);
   }
+
+  figcaption::before {
+    content: "FIG. " counter(figure, decimal-leading-zero) / "";
+    display: inline-block;
+    padding: 3px 7px;
+    margin-right: 10px;
+    background: var(--ink);
+    color: var(--paper);
+    font: 600 .75rem/1.5 var(--font-mono);
+  }
+
+  figcaption :global(p) { display: inline; }
 </style>

@@ -1,6 +1,7 @@
 /** Everything a cover template prints. Templates stay purely presentational. */
 export interface CoverModel {
   publicationName: string;
+  tags: string[];
   title: string;
   dek?: string;
   lines: string[];

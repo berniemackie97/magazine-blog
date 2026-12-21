@@ -30,6 +30,28 @@ const { page, side, label } = Astro.props;
 
   .folio span + span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
+  .folio span:first-child {
+    margin-top: -9px;
+    padding: 6px 10px 2px;
+    border-top: 3px solid var(--page-accent);
+    color: var(--page-accent);
+    font-weight: 700;
+    font-size: .875rem;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      span:first-child { animation: stamp linear both; }
+      .folio span:first-child {
+        animation-timeline: view();
+        animation-range: entry 0% entry 100%;
+      }
+      @keyframes stamp {
+        from { transform: translateY(-8px) rotate(-12deg); opacity: .4; }
+      }
+    }
+  }
+
   .right {
     flex-direction: row-reverse;
   }

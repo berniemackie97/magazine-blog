@@ -1,4 +1,5 @@
 ---
+import { printName } from "../../lib/theme";
 import { sectionLabel } from "../../lib/content/publications";
 import type { Post, Publication } from "../../lib/content/types";
 import { urls } from "../../lib/urls";
@@ -28,7 +29,7 @@ const formatLabel = (format: string) => format.replace("-", " ");
               <span class="kicker mono-label">
                 {formatLabel(post.format)} · {sectionLabel(publication, post.section)} · {post.readingMinutes} min
               </span>
-              <span class="headline">{post.headline}</span>
+              <span class="headline" style={{ viewTransitionName: printName("story", post.id) }}>{post.headline}</span>
               <span class="dek">{post.dek}</span>
             </span>
           </a>
@@ -58,7 +59,9 @@ const formatLabel = (format: string) => format.replace("-", " ");
     text-decoration: none;
   }
 
-  a:hover .headline {
+  a:is(:hover, :focus-visible) .headline {
+    text-decoration: underline;
+    text-underline-offset: 4px;
     color: var(--page-accent);
   }
 
@@ -67,6 +70,11 @@ const formatLabel = (format: string) => format.replace("-", " ");
     font-size: clamp(1.75rem, 10cqi, 3rem);
     line-height: 0.9;
     color: var(--page-accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .page { transition: transform 240ms var(--ease-lift); }
+    a:is(:hover, :focus-visible) .page { transform: rotate(-7deg) scale(1.1); }
   }
 
   .body {
@@ -78,12 +86,12 @@ const formatLabel = (format: string) => format.replace("-", " ");
 
   .kicker {
     font-size: 0.6875rem;
-    color: color-mix(in srgb, var(--page-accent-alt), var(--page-text) 25%);
+    color: var(--page-accent);
   }
 
   .headline {
     font-family: var(--page-heading-font);
-    font-size: 1.5rem;
+    font-size: clamp(1.375rem, 5.8cqi, 2rem);
     line-height: 1.1;
     transition: color 150ms;
   }

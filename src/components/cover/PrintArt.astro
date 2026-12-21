@@ -1,0 +1,108 @@
+---
+import type { Publication } from "../../lib/content/types";
+
+interface Props {
+  template: Publication["cover"]["template"];
+  tags?: string[];
+  edition?: number;
+}
+
+const { template, tags = [], edition = 1 } = Astro.props;
+const tech = template === "tech-mono";
+const host = tags.includes("gamedev");
+const desktop = tags.includes("desktop") || tags.includes("release-engineering");
+const press = tags.includes("cms");
+const offset = ((edition - 1) % 4) * 18;
+const trees = [26, 51, 34, 63, 30, 42, 24, 18, 27, 12, 10, 14, 23, 18, 31, 38, 26, 47, 64, 45, 72, 49];
+---
+
+<svg viewBox="0 0 320 158" aria-hidden="true" fill="none" class="print" data-ink={host ? "coral" : desktop || press ? "gold" : undefined}>
+  {tech ? (
+    <>
+      <g stroke="var(--spot)" stroke-width="2">
+        <path d="M16 30h14m-7-7v14m244 8h14m-7-7v14M65 12h8m-4-4v8m174 80h14m-7-7v14"/>
+        <path d="M1 16V1h16m286 0h16v15M1 142v15h16m286 0h16v-15"/>
+      </g>
+      <g transform={`translate(${184-offset} 62)`} stroke="var(--spot)">
+        {Array.from({length: 18}, (_, i) => {
+          const y = i * 6 - 51;
+          const x = Math.sqrt(54 ** 2 - y ** 2);
+          return <path d={`M${-x} ${y}H${x}`} stroke-width={6.2 - i * .26} />;
+        })}
+      </g>
+      <path fill="var(--stock)" d="M0 92 43 67 68 80 118 28 173 83 203 64 231 90 286 56 320 83V158H0Z"/>
+      <g stroke="var(--second)" stroke-width="1.4">
+        {Array.from({length: 13}, (_, i) => (
+          <path d={`M0 ${92+i*4}l43 ${-25+i*1.8} 25 ${13-i} 50 ${-52+i*4} 55 ${55-i*4} 30 ${-19+i*1.5} 28 ${26-i*2} 55 ${-34+i*2.6} 34 ${27-i*2}`} />
+        ))}
+        <path d="M118 28 84 143m34-115 13 115m-13-115 40 115M43 67 14 143m29-76 14 76m146-79-20 79m20-79 18 79m65-87-38 87m38-87 20 87" opacity=".65"/>
+      </g>
+      <path d="M118 0v153M0 28h320" stroke="currentColor" opacity=".6" stroke-dasharray="3 6"/>
+      <circle cx="118" cy="28" r="9" stroke="currentColor" stroke-width="2"/>
+      <circle cx="118" cy="28" r="4" fill="var(--spot)"/>
+    </>
+  ) : (
+    <>
+      <circle cx={220-offset} cy="65" r="59" fill="var(--spot)" />
+      <path stroke="var(--stock)" stroke-width="3" d="M171 48h38m-66 7h54m41-21h56m-30 7h16"/>
+      <path fill="var(--second)" opacity=".4" d="M0 82 48 39 74 54 101 32 150 86 174 56 235 94 268 58 320 82V150H0Z"/>
+      <path fill="var(--second)" d="M0 119 76 69 92 74 139 12 176 54 185 51 245 97 274 86 320 114V148H0Z"/>
+      <path fill="var(--stock)" d="M139 12 123 53 88 93 126 67 116 85 143 66 159 89 148 60 176 71ZM185 51l-5 16 12-2 27 18Z"/>
+      <path fill="var(--spot)" d="M0 103Q55 124 113 105T214 98L320 125V155H0Z"/>
+      <path fill="var(--stock)" opacity=".8" d="M0 115Q38 109 91 123T220 118L320 97V158H0Z"/>
+      <path fill="var(--second)" d="M0 110 114 141 174 151 320 108V158H0Z"/>
+      <g fill="var(--second)">
+        {trees.map((height, i) => (
+          <path transform={`translate(${i * 15} ${127+Math.sin(i/21*Math.PI)*27}) scale(${height/50})`} d="M0-50 9-29 5-31 13-16 7-19 16-4 2-7V2H-2V-7L-16-4-7-19-13-16-5-31-9-29Z"/>
+        ))}
+      </g>
+      {(host || desktop || press) ? (
+        <g transform="translate(156 84) rotate(-6)" stroke="var(--second)" stroke-width="4" stroke-linejoin="round" fill="var(--stock)">
+          {host ? (
+            <>
+              {[-42,-15,12].map(y => (
+                <g transform={`translate(-52 ${y})`}>
+                  <rect width="104" height="27" rx="4"/>
+                  <path d="M12 9v10m8-10v10m8-10v10"/>
+                  <circle cx="88" cy="14" r="5" fill="var(--spot)"/>
+                </g>
+              ))}
+            </>
+          ) : press ? (
+            <>
+              <path d="M-58-29H37V46H-58Z"/>
+              <path d="M-41-46H56V34H-41Z"/>
+              <path fill="var(--spot)" d="M-31-35H45V-21H-31ZM-31-11H3V23H-31Z"/>
+              <path d="M12-10h33M12 1h33M12 12h33M12 23h22"/>
+            </>
+          ) : (
+            <>
+              <path d="M-62-43H45V29H-62Z"/>
+              <path d="M-40-24H65V48H-40Z"/>
+              <path d="M-40-8H65M-32-16h4m4 0h4"/>
+              <path d="M6 6-7 18 6 29m16-23 13 12-13 11" stroke="var(--spot)" stroke-width="6"/>
+            </>
+          )}
+        </g>
+      ) : (
+        <g stroke="var(--second)" stroke-width="2" fill="none">
+          <path d="M61 23q7-1 10 5 1-6 8-8m-41 13q6-1 8 4 0-5 6-6m34-21q5-1 7 3 0-4 5-6"/>
+          <path d="M235 96 245 49 255 100m-17-16 12-10-8-9m11 20-12-11 7-9"/>
+          <circle cx="245" cy="49" r="3" fill="var(--stock)"/>
+          <path d="M237 40q-8 9 0 17m16-17q8 9 0 17m-21-22q-13 14 0 27m26-27q13 14 0 27"/>
+        </g>
+      )}
+    </>
+  )}
+</svg>
+
+<style>
+  .print {
+    width: 100%;
+    --stock: var(--cover-paper, var(--page-bg));
+    --spot: var(--cover-accent, var(--page-accent));
+    --second: var(--cover-spine, var(--art-ink));
+  }
+  .print[data-ink="coral"] { --spot: var(--coral-ink); }
+  .print[data-ink="gold"] { --spot: var(--wood-highlight); }
+</style>

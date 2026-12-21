@@ -7,7 +7,6 @@ import ReadingProgress from "../../components/article/ReadingProgress.astro";
 import Folio from "../../components/issue/Folio.astro";
 import Container from "../../components/site/Container.astro";
 import HandLink from "../../components/site/HandLink.astro";
-import { site } from "../../config/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { startPages } from "../../lib/content/folio";
 
@@ -61,11 +60,8 @@ const backLabel = issue
     <HandLink href={backHref}>← {backLabel}</HandLink>
 
     <article class="page">
-      <ArticleHeader post={post} publication={publication} issue={issue} />
+      <ArticleHeader post={post} publication={publication} issue={issue} page={page} />
       <div class="layout">
-        <div class="body">
-          <Prose><slot /></Prose>
-        </div>
         <div class="rail">
           <ArticleRail
             headings={headings}
@@ -74,11 +70,14 @@ const backLabel = issue
             publicationId={publication.id}
           />
         </div>
+        <div class="body">
+          <Prose><slot /></Prose>
+        </div>
       </div>
       <Folio
         page={page}
         side={page % 2 === 0 ? "left" : "right"}
-        label={`${site.name} · ${publication.name}`}
+        label={publication.name}
       />
     </article>
 
@@ -103,35 +102,26 @@ const backLabel = issue
   .page {
     position: relative;
     margin-top: 16px;
-    padding: 32px clamp(20px, 5vw, 64px) 72px;
+    padding: clamp(20px, 3vw, 32px) clamp(16px, 5vw, 64px) 72px;
     background: var(--page-bg);
     color: var(--page-text);
-    box-shadow: 0 40px 60px rgb(0 0 0 / 0.5);
+    box-shadow: 0 2px var(--page-border), 0 5px var(--page-surface), 0 7px var(--page-border), 0 40px 60px rgb(0 0 0 / 0.5);
   }
 
   .layout {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 48px;
+    display: grid;
+    grid-template-columns: minmax(0, 68ch) minmax(200px, 260px);
+    justify-content: space-between;
+    gap: clamp(32px, 6vw, 88px);
     margin-top: 40px;
+    font-size: clamp(1.0625rem, 1.6vw, 1.1875rem);
   }
 
-  .body {
-    flex: 999 1 560px;
-    min-width: 0;
-    max-width: 760px;
-  }
-
-  .rail {
-    flex: 1 1 200px;
-    max-width: 260px;
-    align-self: stretch;
-  }
-
+  .body, .rail { min-width: 0; }
+  .rail { grid-column: 2; grid-row: 1; }
   @media (max-width: 900px) {
-    .rail {
-      max-width: none;
-    }
+    .layout { grid-template-columns: minmax(0, 1fr); margin-top: 24px; gap: 24px; }
+    .rail { grid-column: 1; }
+    .rail:not(:has(nav)) { grid-row: 2; }
   }
 </style>

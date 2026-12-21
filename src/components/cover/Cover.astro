@@ -1,7 +1,8 @@
 ---
+import { byRunningOrder } from "../../lib/content/posts";
 import { coverLines } from "../../lib/content/coverLines";
 import type { RackItem } from "../../lib/content/types";
-import { coverVars, toStyle } from "../../lib/theme";
+import { printName, coverVars, toStyle } from "../../lib/theme";
 import BoldPopCover from "./BoldPopCover.astro";
 import FieldNotesCover from "./FieldNotesCover.astro";
 import TechMonoCover from "./TechMonoCover.astro";
@@ -16,6 +17,7 @@ const { issue, publication, posts } = item;
 
 const model: CoverModel = {
   publicationName: publication.name,
+  tags: [...posts].sort(byRunningOrder)[0]?.tags ?? [],
   title: issue.title,
   dek: issue.coverDek,
   lines: coverLines(posts, issue.coverLines, 2),
@@ -35,7 +37,7 @@ const templates = {
 const Template = templates[publication.cover.template];
 ---
 
-<div class="cover" style={toStyle(coverVars(publication))}>
+<div class="cover" style={toStyle({ ...coverVars(publication), "view-transition-name": printName("cover", issue.key) })}>
   <Template model={model} />
 </div>
 
@@ -47,5 +49,18 @@ const Template = templates[publication.cover.template];
     overflow: hidden;
     background: var(--cover-paper);
     color: var(--cover-ink);
+  }
+
+  .cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(105deg, transparent 36%, rgb(255 255 255 / .24) 46%, transparent 55%) var(--glint, 110%) 0 / 340% 100% no-repeat,
+      linear-gradient(90deg, #0004, #fff3 2%, #0003 4%, transparent 7%, transparent 98%, #0002),
+      radial-gradient(#0002 .45px, transparent .8px) 0 0 / 3px 3px;
+    box-shadow: inset 0 0 0 1px #fff2;
+    transition: background-position 720ms ease;
   }
 </style>

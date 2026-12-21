@@ -1,13 +1,11 @@
 ---
 import ArticleList from "../components/articles/ArticleList.astro";
 import Newsprint from "../components/paper/Newsprint.astro";
-import PinnedNote from "../components/paper/PinnedNote.astro";
+import Newsstand from "../components/site/Newsstand.astro";
 import RackFrame from "../components/rack/RackFrame.astro";
 import Shelf from "../components/rack/Shelf.astro";
 import Awning from "../components/site/Awning.astro";
 import Container from "../components/site/Container.astro";
-import PageHero from "../components/site/PageHero.astro";
-import { site } from "../config/site";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { getPostListings } from "../lib/content/listings";
 import { getFreshShelf, getPublicationShelves } from "../lib/content/rack";
@@ -30,9 +28,7 @@ const remaining = shelves
 <BaseLayout>
   <Awning />
   <Container>
-    <PageHero title="In progress," highlight="in print." lede={`${site.description} Pull one off the rack.`}>
-      <PinnedNote>Hey, I'm {site.author}. This is my devlog, printed one issue at a time.</PinnedNote>
-    </PageHero>
+    <Newsstand />
 
     <RackFrame id="rack">
       {fresh.length > 0 && <Shelf id="fresh" label="Fresh off the press" tone="lemon" items={fresh} />}

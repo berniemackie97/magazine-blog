@@ -12,7 +12,11 @@ const { id } = Astro.props;
 
 <style>
   .frame {
-    border: clamp(4px, 0.7vw, 9px) solid var(--wood);
+    scroll-margin-top: 1rem;
+    border: clamp(4px, .7vw, 9px) solid var(--wood-edge);
+    border-top-color: var(--wood-highlight);
+    border-bottom-color: var(--wood-dark);
+    outline: 2px solid var(--wood-dark);
     background: var(--wood);
     box-shadow: 0 14px 26px -10px rgb(40 25 10 / 40%);
   }

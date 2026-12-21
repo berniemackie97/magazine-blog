@@ -1,5 +1,6 @@
 ---
 import { formatDate } from "../../lib/dates";
+import PrintArt from "./PrintArt.astro";
 import Barcode from "./Barcode.astro";
 import type { CoverModel } from "./model";
 
@@ -19,15 +20,7 @@ const longestWord = Math.max(...model.title.split(/\s+/).map((w) => w.length), 1
   </div>
   <span class="title" style={`--longest:${longestWord}`}>{model.title.toUpperCase()}</span>
   {model.dek && <span class="dek">{model.dek}</span>}
-  <svg class="signal" viewBox="0 0 240 88" aria-hidden="true" fill="none">
-    <g stroke="currentColor" stroke-width="1.5">
-      {Array.from({ length: 10 }, (_, i) => (
-        <path d={`M0 ${55+i*3} L45 ${43+i*4} L78 ${53+i*3} L125 ${4+i*7} L161 ${42+i*4} L186 ${23+i*5} L240 ${54+i*3}`} />
-      ))}
-    </g>
-    <path stroke="var(--cover-accent)" stroke-dasharray="3 3" d="M125 0v88M0 4h240" />
-    <circle cx="125" cy="4" r="4" fill="var(--cover-accent)" />
-  </svg>
+  <div class="art"><PrintArt template="tech-mono" edition={model.number} /></div>
   <div class="bottom">
     {
       model.lines.length > 0 && (
@@ -73,7 +66,7 @@ const longestWord = Math.max(...model.title.split(/\s+/).map((w) => w.length), 1
   }
 
   .masthead {
-    font-size: 4.8cqi;
+    font-size: 4.4cqi;
     font-weight: 600;
     letter-spacing: 0.14em;
     color: var(--cover-accent);
@@ -88,7 +81,7 @@ const longestWord = Math.max(...model.title.split(/\s+/).map((w) => w.length), 1
   }
 
   .title {
-    margin-top: 6.5cqi;
+    margin-top: 4cqi;
     font-family: var(--font-display);
     /* Archivo Black caps run ~0.78em wide; 82cqi is the usable line length. */
     font-size: min(18cqi, calc(82cqi / (var(--longest) * 0.78)));
@@ -98,16 +91,19 @@ const longestWord = Math.max(...model.title.split(/\s+/).map((w) => w.length), 1
 
   .dek {
     margin-top: 3cqi;
-    font-size: 4.8cqi;
+    font-size: 4.4cqi;
     color: color-mix(in srgb, var(--cover-ink) 80%, var(--cover-paper));
   }
 
-  .signal {
+  .art {
+    display: grid;
+    align-items: center;
     flex: 1;
     min-height: 0;
-    width: 100%;
-    color: var(--cover-spine);
+    overflow: hidden;
   }
+
+  .art :global(svg) { height: 100%; min-height: 0; }
 
   .bottom {
     margin-top: auto;
@@ -129,7 +125,7 @@ const longestWord = Math.max(...model.title.split(/\s+/).map((w) => w.length), 1
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    margin-top: 4.5cqi;
+    margin-top: 2cqi;
   }
 
   .meta {

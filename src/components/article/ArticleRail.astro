@@ -18,15 +18,17 @@ const sections = headings.filter((h) => h.depth === 2);
 <aside class="rail">
   {
     sections.length > 1 && (
-      <nav aria-labelledby="in-article">
-        <h2 id="in-article" class="mono-label">In this article</h2>
-        <ul>
-          {sections.map((h) => (
-            <li>
-              <a href={`#${h.slug}`}>{h.text}</a>
-            </li>
-          ))}
-        </ul>
+      <nav aria-label="In this article">
+        <details open data-contents>
+          <summary class="mono-label">In this article</summary>
+          <ul>
+            {sections.map((h) => (
+              <li>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
       </nav>
     )
   }
@@ -56,12 +58,16 @@ const sections = headings.filter((h) => h.depth === 2);
   .rail {
     position: sticky;
     top: 24px;
+    max-height: calc(100vh - 48px);
+    overflow: auto;
+    padding: 7px;
+    overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
     gap: 28px;
   }
 
-  h2,
+  summary,
   .box p {
     margin: 0 0 10px;
     font-size: 0.6875rem;
@@ -74,16 +80,37 @@ const sections = headings.filter((h) => h.depth === 2);
     list-style: none;
   }
 
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    padding-block: 12px;
+    border-block: 1px solid var(--page-border);
+  }
+
+  nav ul { counter-reset: section; }
+  nav li { counter-increment: section; }
+  nav a::before {
+    content: counter(section, decimal-leading-zero) / "";
+    font: 600 .75rem/1.8 var(--font-mono);
+    color: var(--page-accent);
+  }
   nav a {
-    display: block;
-    padding: 8px 0 8px 12px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    align-items: baseline;
+    padding: 10px 6px 10px 12px;
+    min-height: var(--tap);
     border-left: 2px solid var(--page-border);
     font-size: 0.875rem;
     color: var(--page-muted);
     text-decoration: none;
   }
 
-  nav a:hover {
+  nav a:is(:hover, :focus-visible, [aria-current]) {
+    background: var(--page-surface);
+    text-decoration: underline;
+    text-underline-offset: 4px;
     color: var(--page-text);
     border-left-color: var(--page-accent);
   }
@@ -95,7 +122,7 @@ const sections = headings.filter((h) => h.depth === 2);
 
   .issue {
     font-family: var(--page-heading-font);
-    font-size: 1rem;
+    font-size: 1.25rem;
     text-decoration: none;
   }
 
@@ -113,6 +140,44 @@ const sections = headings.filter((h) => h.depth === 2);
   @media (max-width: 900px) {
     .rail {
       position: static;
+      max-height: none;
+      padding: 0;
+      overflow: visible;
     }
+    .rail:has(nav) .box { display: none; }
+    .rail:has(details[open]) .box { display: block; }
+    summary { margin: 0; }
+    details[open] summary { margin-bottom: 8px; }
   }
 </style>
+
+<script>
+  const toc = document.querySelector<HTMLDetailsElement>("[data-contents]");
+  if (toc) {
+    const narrow = matchMedia("(max-width: 900px)");
+    const links = Array.from(toc.querySelectorAll("a"));
+    const headings = links.map((link) =>
+      document.getElementById(decodeURIComponent(link.hash.slice(1))),
+    );
+    const sizeContents = () => { toc.open = !narrow.matches; };
+    sizeContents();
+    narrow.addEventListener("change", sizeContents);
+    toc.addEventListener("click", event => {
+      if (narrow.matches && event.target instanceof HTMLAnchorElement) toc.open = false;
+    });
+
+    let current = -1;
+    function highlight() {
+      const index = headings.findLastIndex(
+        (heading) => heading && heading.getBoundingClientRect().top <= innerHeight * 0.28,
+      );
+      if (current === index) return;
+      links[current]?.removeAttribute("aria-current");
+      links[index]?.setAttribute("aria-current", "location");
+      current = index;
+    }
+    highlight();
+    window.addEventListener("scroll", highlight, { passive: true });
+    window.addEventListener("resize", highlight);
+  }
+</script>

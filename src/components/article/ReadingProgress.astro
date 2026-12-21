@@ -9,25 +9,28 @@
 
 <style>
   .progress {
+    display: none;
     position: sticky;
     top: 0;
     z-index: 20;
-    height: 3px;
-    background: rgb(0 0 0 / 0.35);
+    height: 5px;
+    background: var(--page-surface);
   }
 
   span {
     display: block;
     height: 100%;
-    background: var(--coral);
+    background: var(--page-accent);
     transform-origin: 0 50%;
     transform: scaleX(0);
   }
 
   @supports (animation-timeline: scroll()) {
-    span {
-      animation: fill linear both;
-      animation-timeline: scroll(root block);
+    @media (prefers-reduced-motion: no-preference) {
+      .progress { display: block; }
+      /* Keep the timeline out of the animation shorthand after minification. */
+      span { animation: fill linear both; }
+      .progress span { animation-timeline: scroll(root block); }
     }
   }
 

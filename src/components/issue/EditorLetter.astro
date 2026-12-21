@@ -16,10 +16,23 @@ const { note } = Astro.props;
 
 <style>
   .letter {
-    margin-top: 36px;
+    position: relative;
+    margin-top: 44px;
+    box-shadow: 3px 5px 0 color-mix(in srgb, var(--page-text) 10%, transparent);
     padding: 22px 24px;
     background: var(--page-surface);
     border: 1px solid var(--page-border);
+  }
+
+  .letter::before {
+    content: "";
+    position: absolute;
+    left: calc(50% - 42px);
+    top: -10px;
+    width: 84px;
+    height: 22px;
+    background: var(--tape);
+    transform: rotate(-4deg);
   }
 
   h2 {

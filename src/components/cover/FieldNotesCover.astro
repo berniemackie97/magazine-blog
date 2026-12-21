@@ -1,5 +1,6 @@
 ---
 import { formatDate } from "../../lib/dates";
+import PrintArt from "./PrintArt.astro";
 import Barcode from "./Barcode.astro";
 import type { CoverModel } from "./model";
 
@@ -15,13 +16,9 @@ const { model } = Astro.props;
     <span class="masthead">{model.publicationName.toUpperCase()}</span>
     <span class="issue">VOL {model.volume} · NO {model.number}</span>
   </div>
-  <span class="title">{model.title}</span>
+  <span class:list={["title", { compact: model.title.length > 14 }]}>{model.title}</span>
   {model.dek && <span class="dek">{model.dek}</span>}
-  <svg class="sketch" viewBox="0 0 120 50" aria-hidden="true">
-    <path d="M4 46 L34 14 L48 28 L66 6 L96 40 L116 46" />
-    <path d="M60 13 l6 -7 l6 7" />
-    <circle cx="96" cy="12" r="5" />
-  </svg>
+  <div class="art"><PrintArt template="field-notes" edition={model.number} tags={model.tags} /></div>
   <div class="bottom">
     {
       model.lines.length > 0 && (
@@ -66,7 +63,7 @@ const { model } = Astro.props;
   }
 
   .masthead {
-    font-size: 4.8cqi;
+    font-size: 4.4cqi;
     font-weight: 600;
     letter-spacing: 0.16em;
     color: var(--cover-accent);
@@ -80,25 +77,29 @@ const { model } = Astro.props;
     margin-top: 5.5cqi;
     font-family: var(--font-hand);
     font-weight: 700;
-    font-size: 19cqi;
+    font-size: 15cqi;
     line-height: 0.95;
   }
 
+  .compact { font-size: 12.5cqi; }
+
   .dek {
+    margin-top: 1.5cqi;
+    line-height: 1.1;
     font-family: var(--font-hand);
-    font-size: 8cqi;
-    opacity: 0.8;
+    font-size: 5.8cqi;
+    text-wrap: balance;
   }
 
-  .sketch {
-    width: 58cqi;
-    margin: 4cqi auto 0;
-    fill: none;
-    stroke: var(--cover-ink);
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  .art {
+    display: grid;
+    align-items: center;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
   }
+
+  .art :global(svg) { height: 100%; min-height: 0; }
 
   .bottom {
     margin-top: auto;
@@ -109,7 +110,7 @@ const { model } = Astro.props;
     padding: 0;
     list-style: none;
     font-family: var(--font-hand);
-    font-size: 7.6cqi;
+    font-size: 5.1cqi;
     line-height: 1.15;
   }
 
@@ -117,7 +118,7 @@ const { model } = Astro.props;
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    margin-top: 4cqi;
+    margin-top: 2cqi;
   }
 
   .foot :global(.barcode) {

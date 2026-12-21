@@ -41,8 +41,14 @@ const headingId = `${id}-title`;
 
 <style>
   .shelf {
-    padding: clamp(18px, 3vw, 36px) clamp(14px, 3vw, 40px) 0;
-    background: linear-gradient(var(--wood-dark), var(--wood));
+    overflow: clip;
+    position: relative;
+    padding: clamp(16px, 2vw, 24px) clamp(14px, 3vw, 40px) 0;
+    background:
+      linear-gradient(180deg, #0005, transparent 28%, transparent 80%, #0006),
+      repeating-linear-gradient(88deg, #0001 0 2px, transparent 2px 9px, #fff1 10px, transparent 11px 39px),
+      repeating-linear-gradient(90deg, var(--wood-dark) 0 2px, transparent 3px 126px),
+      var(--wood);
     border-bottom: 10px solid var(--wood-edge);
     box-shadow: inset 0 -2px var(--wood-highlight), inset 0 12px 18px rgb(0 0 0 / 20%);
   }
@@ -50,8 +56,43 @@ const headingId = `${id}-title`;
   .slots {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
-    gap: 32px clamp(24px, 4vw, 56px);
+    gap: 56px;
     margin: 0;
-    padding: 28px 0 14px;
+    padding: 32px 0;
+    container-type: inline-size;
+  }
+
+  .slots > :global(li) {
+    position: relative;
+    align-content: end;
+  }
+
+  /* One full-width board per grid row, including the final unpaired issue. */
+  .slots > :global(li)::after {
+    content: "";
+    position: absolute;
+    inset: auto -100vw -32px;
+    height: 22px;
+    background: linear-gradient(var(--kraft), var(--wood-highlight) 24%, var(--wood-edge) 25%, var(--wood-dark));
+    border-block: 2px solid var(--wood-dark);
+    pointer-events: none;
+  }
+  @container (width >= 936px) {
+    .slots > :global(li:nth-child(even))::after { display: none; }
+  }
+
+  .shelf::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 22px;
+    border-block: 2px solid var(--wood-dark);
+    background:
+      radial-gradient(circle at 14px 50%, var(--kraft) 2px, var(--wood-dark) 3px, transparent 4px),
+      radial-gradient(circle at calc(100% - 14px) 50%, var(--kraft) 2px, var(--wood-dark) 3px, transparent 4px),
+      repeating-linear-gradient(1deg, #0001 0 2px, transparent 2px 5px),
+      linear-gradient(var(--kraft), var(--wood-highlight) 24%, var(--wood-edge) 25%);
+    box-shadow: 0 5px 10px #0005;
+    pointer-events: none;
   }
 </style>

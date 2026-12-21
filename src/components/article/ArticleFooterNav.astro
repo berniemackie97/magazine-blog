@@ -50,11 +50,38 @@ const right: Link = next
   a {
     display: flex;
     flex-direction: column;
+    position: relative;
+    padding: 16px 22px;
+    background: var(--note);
+    box-shadow: 4px 5px 0 #0005;
     gap: 4px;
     min-height: var(--tap);
     max-width: 48%;
+    overflow-wrap: anywhere;
     text-decoration: none;
-    color: var(--note);
+    color: var(--ink);
+  }
+
+  a::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 16px;
+    aspect-ratio: 1;
+    background: linear-gradient(135deg, var(--wood) 49%, var(--lemon) 50%);
+    box-shadow: 2px 2px 2px #0002;
+    transform-origin: top left;
+  }
+  .end::after {
+    left: auto;
+    right: 0;
+    transform-origin: top right;
+    background: linear-gradient(-135deg, var(--wood) 49%, var(--lemon) 50%);
+    box-shadow: -2px 2px 2px #0002;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    a::after { transition: transform 220ms var(--ease-lift); }
+    a:is(:hover, :focus-visible)::after { transform: scale(1.6); }
   }
 
   .end {
@@ -65,7 +92,7 @@ const right: Link = next
   .label {
     font-family: var(--font-hand);
     font-size: 1.375rem;
-    color: #c9b79f;
+    color: var(--ink-soft);
   }
 
   .title {
@@ -74,13 +101,15 @@ const right: Link = next
     line-height: 1.15;
   }
 
-  a:hover .title {
-    color: var(--lemon);
+  a:is(:hover, :focus-visible) .title {
+    color: var(--coral-ink);
   }
 
   @media (max-width: 600px) {
     a {
+      width: 100%;
       max-width: 100%;
+      padding-block: 14px;
     }
   }
 </style>

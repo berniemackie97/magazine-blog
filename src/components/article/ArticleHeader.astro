@@ -1,4 +1,6 @@
 ---
+import PrintArt from "../cover/PrintArt.astro";
+import { printName } from "../../lib/theme";
 import { formatDate } from "../../lib/dates";
 import { sectionLabel } from "../../lib/content/publications";
 import type { Issue, Post, Publication } from "../../lib/content/types";
@@ -8,9 +10,10 @@ interface Props {
   post: Post;
   publication: Publication;
   issue?: Issue;
+  page: number;
 }
 
-const { post, publication, issue } = Astro.props;
+const { post, publication, issue, page } = Astro.props;
 const difficulty = post.difficulty === "all" ? "All levels" : post.difficulty;
 ---
 
@@ -23,13 +26,17 @@ const difficulty = post.difficulty === "all" ? "All levels" : post.difficulty;
 </div>
 
 <header class="opener">
-  <h1>{post.headline}</h1>
-  <div class="aside">
+  <div class="copy">
+    <h1 style={{ viewTransitionName: printName("story", post.id) }}>{post.headline}</h1>
     <p class="dek">{post.dek}</p>
     <p class="meta mono-label">
       <time datetime={post.publishedAt}>{formatDate(post.publishedAt, "short")}</time>
       · {post.readingMinutes} min · {difficulty}
     </p>
+  </div>
+  <div class="plate" data-template={publication.cover.template} aria-hidden="true">
+    <PrintArt template={publication.cover.template} tags={post.tags} edition={issue?.number} />
+    <span class="mono-label">{issue ? "P. " + String(page).padStart(2, "0") : publication.name}</span>
   </div>
 </header>
 
@@ -54,39 +61,61 @@ const difficulty = post.difficulty === "all" ? "All levels" : post.difficulty;
   }
 
   .opener {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 24px 48px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 28px;
     padding: clamp(24px, 4vw, 48px) 0 clamp(22px, 3vw, 40px);
     border-bottom: 4px solid var(--page-text);
   }
 
   h1 {
-    flex: 999 1 520px;
+    font-kerning: normal;
     margin: 0;
     font-family: var(--page-heading-font);
     font-weight: 400;
-    font-size: clamp(2.375rem, 6.2vw, 5.25rem);
+    font-size: clamp(2.35rem, 5.3vw, 4.5rem);
     overflow-wrap: anywhere;
     line-height: 1;
     letter-spacing: -0.035em;
     text-wrap: balance;
   }
 
-  .aside {
-    flex: 1 1 240px;
+  .plate {
+    --art-ink: var(--page-text);
+    position: relative;
+    padding: 6% 5% 9%;
+    background: radial-gradient(color-mix(in srgb, var(--page-text) 15%, transparent) .75px, transparent 1px) 0 0 / 4px 4px;
+    border-block: 1px solid var(--page-border);
+    transform: rotate(2deg);
+  }
+  .plate[data-template="tech-mono"] { --art-ink: var(--page-accent-alt); }
+  .plate span {
+    position: absolute;
+    right: 5%;
+    bottom: -12px;
+    padding: 4px 10px;
+    font-weight: 700;
+    background: var(--page-text);
+    color: var(--page-bg);
+  }
+
+  @media (max-width: 800px) {
+    .opener { grid-template-columns: minmax(0, 1fr); }
+    .plate { width: min(80%, 300px); justify-self: center; padding: 12px 10px 20px; margin-bottom: 10px; }
+    h1 { font-size: clamp(2.25rem, 8.5vw, 3.5rem); }
   }
 
   .dek {
-    margin: 0;
-    font-size: 1.1875rem;
+    margin: 20px 0 0;
+    max-width: 54ch;
+    font-size: clamp(1.0625rem, 1.7vw, 1.25rem);
     line-height: 1.5;
   }
 
   .meta {
     margin: 10px 0 0;
     font-size: 0.6875rem;
-    color: color-mix(in srgb, var(--page-accent-alt), var(--page-text) 25%);
+    color: var(--page-accent);
   }
 </style>

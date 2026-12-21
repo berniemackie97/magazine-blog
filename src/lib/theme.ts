@@ -49,3 +49,8 @@ export function coverVars(publication: Publication): Record<string, string> {
     "--cover-spine": hex(c.spine),
   };
 }
+
+/** Encode content IDs as unambiguous CSS identifiers for shared print elements. */
+export function printName(kind: "cover" | "story", id: string): string {
+  return kind + "-" + id.replace(/[^a-z0-9-]/g, (char) => `_${char.charCodeAt(0)}_`);
+}
