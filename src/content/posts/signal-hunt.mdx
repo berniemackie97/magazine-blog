@@ -1,20 +1,21 @@
 ---
-publication: "red-ops"
-issue: "preflight"
-section: "tools"
-format: "feature"
-difficulty: "all"
-publishedAt: "2024-08-10"
-headline: "Resources to Help You Get Started"
-dek: "Collection of external resources for learning about Red Team operations, tactics, and tools."
-tags:
-  - reverse-engineering
-  - red-team
-  - tools
-draft: false
-coverPriority: 10
+"publication": "red-ops"
+"issue": "preflight"
+"section": "tools"
+"format": "feature"
+"difficulty": "all"
+"publishedAt": "2024-08-10"
+"headline": "Resources to Help You Get Started"
+"dek": "Collection of external resources for learning about Red Team operations, tactics, and tools."
+"summary": ""
+"tags":
+  - "reverse-engineering"
+  - "red-team"
+  - "tools"
+"draft": false
+"order": 0
+"coverPriority": 10
 ---
-
 <PullQuote>
   Some resources are from unethical sources. (pirate sites, cracked software,
   etc) Everything here will have a legitimate source, as well as a "alternative"
@@ -25,39 +26,36 @@ coverPriority: 10
   title="Day-one checklist"
   checklist
   items={[
-    "Choose a hypervisor (VirtualBox, VMware, etc).",
-    "Install core tooling (Ghidra, debugger, Wireshark).",
-    "Optional: download the starter packs below.",
-  ]}
+  "Choose a hypervisor (VirtualBox, VMware, etc).",
+  "Install core tooling (Ghidra, debugger, Wireshark).",
+  "Optional: download the starter packs below.",
+]}
 />
 
-<CaptionedFigure
-  src="/images/GetTheTools.png"
-  alt="Laptop and code"
->
+<CaptionedFigure src="/images/GetTheTools.png" alt="Laptop and code">
   The lab mindset is about isolation, repeatability, and good notes. Everything
   else is just tools.
 </CaptionedFigure>
 
 ## What you will find here
 
-A little bit of everything you would need to get started. 
+A little bit of everything you would need to get started.
 
 - **Tools:** Core kit + optional tracks.
 - **Software:** Hypervisors, base OS, and workflow helpers.
 - **Learning:** Curated resources and practice paths.
 - **Starter packs:** Downloadable bundles.
 
----
+***
 
 {/* ## Lab tour
 
-<CaptionedVideo
+  <CaptionedVideo
   title="Lab tour"
   caption="Drop a YouTube/Vimeo link or local MP4 to give readers a quick walkthrough."
-/>
+  />
 
---- */}
+  --- */}
 
 ## Tools
 
@@ -69,76 +67,87 @@ Start with the core kit. Add specialized tools only when you need them.
   label="Core"
   open
 >
-<ResourceGrid>
-  <ResourceCard
-    title="Ghidra"
-    href="https://ghidra-sre.org/"
-    badge="Free"
-    tone="free"
-    meta="Windows, macOS, Linux"
-    summary="Full suite with decompiler and scripting."
-  />
-  <ResourceCard
-    title="IDA Pro"
-    href="https://hex-rays.com/ida-pro/"
-    badge="Paid"
-    tone="paid"
-    meta="Windows, macOS, Linux"
-    summary="Industry standard disassembler and debugger."
-    altSources={[
-      { label: "Licensing", href: "https://www.hex-rays.com/ida-licensing/" },
-      { label: "Trial", href: "https://www.hex-rays.com/ida-pro/", note: "request access" },
-    ]}
-  />
-  <ResourceCard
-    title="Binary Ninja"
-    href="https://binary.ninja/"
-    badge="Paid"
-    tone="paid"
-    meta="Windows, macOS, Linux"
-    summary="Modern UI with strong analysis workflows."
-  />
-  <ResourceCard
-    title="x64dbg"
-    href="https://x64dbg.com/"
-    badge="Free"
-    tone="free"
-    meta="Windows"
-    summary="Go-to user mode debugger for Windows."
-  />
-  <ResourceCard
-    title="WinDbg Preview"
-    href="https://learn.microsoft.com/windows-hardware/drivers/debugger/"
-    badge="Free"
-    tone="free"
-    meta="Windows"
-    summary="Microsoft debugger for kernel and user mode."
-  />
-  <ResourceCard
-    title="Frida"
-    href="https://frida.re/"
-    badge="Free"
-    tone="free"
-    meta="Cross-platform"
-    summary="Dynamic instrumentation and live hooks."
-  />
-  <ResourceCard
-    title="Wireshark"
-    href="https://www.wireshark.org/"
-    badge="Free"
-    tone="free"
-    meta="Windows, macOS, Linux"
-    summary="Packet capture and deep protocol analysis."
-  />
-  <ResourceCard
-    title="ImHex"
-    href="https://imhex.werwolv.net/"
-    badge="Free"
-    tone="free"
-    meta="Windows, macOS, Linux"
-    summary="Hex editor with patterns and plugins."
-  />
-</ResourceGrid>
+  <ResourceGrid>
+    <ResourceCard
+      title="Ghidra"
+      href="https://ghidra-sre.org/"
+      badge="Free"
+      tone="free"
+      meta="Windows, macOS, Linux"
+      summary="Full suite with decompiler and scripting."
+    />
+
+    <ResourceCard
+      title="IDA Pro"
+      href="https://hex-rays.com/ida-pro/"
+      badge="Paid"
+      tone="paid"
+      meta="Windows, macOS, Linux"
+      summary="Industry standard disassembler and debugger."
+      altSources={[
+  { label: "Licensing", href: "https://www.hex-rays.com/ida-licensing/" },
+  {
+    label: "Trial",
+    href: "https://www.hex-rays.com/ida-pro/",
+    note: "request access",
+  },
+]}
+    />
+
+    <ResourceCard
+      title="Binary Ninja"
+      href="https://binary.ninja/"
+      badge="Paid"
+      tone="paid"
+      meta="Windows, macOS, Linux"
+      summary="Modern UI with strong analysis workflows."
+    />
+
+    <ResourceCard
+      title="x64dbg"
+      href="https://x64dbg.com/"
+      badge="Free"
+      tone="free"
+      meta="Windows"
+      summary="Go-to user mode debugger for Windows."
+    />
+
+    <ResourceCard
+      title="WinDbg Preview"
+      href="https://learn.microsoft.com/windows-hardware/drivers/debugger/"
+      badge="Free"
+      tone="free"
+      meta="Windows"
+      summary="Microsoft debugger for kernel and user mode."
+    />
+
+    <ResourceCard
+      title="Frida"
+      href="https://frida.re/"
+      badge="Free"
+      tone="free"
+      meta="Cross-platform"
+      summary="Dynamic instrumentation and live hooks."
+    />
+
+    <ResourceCard
+      title="Wireshark"
+      href="https://www.wireshark.org/"
+      badge="Free"
+      tone="free"
+      meta="Windows, macOS, Linux"
+      summary="Packet capture and deep protocol analysis."
+    />
+
+    <ResourceCard
+      title="ImHex"
+      href="https://imhex.werwolv.net/"
+      badge="Free"
+      tone="free"
+      meta="Windows, macOS, Linux"
+      summary="Hex editor with patterns and plugins."
+    />
+  </ResourceGrid>
 </CollapsibleSection>
 
 <CollapsibleSection
@@ -146,111 +155,119 @@ Start with the core kit. Add specialized tools only when you need them.
   subtitle="Add these when you need firmware, mobile, or web focus."
   label="Optional"
 >
-**Firmware + file analysis**
+  **Firmware + file analysis**
 
-<ResourceGrid>
-  <ResourceCard
-    title="Binwalk"
-    href="https://github.com/ReFirmLabs/binwalk"
-    badge="Free"
-    tone="free"
-    meta="Linux, macOS"
-    summary="Firmware extraction and analysis tooling."
-  />
-  <ResourceCard
-    title="YARA"
-    href="https://virustotal.github.io/yara/"
-    badge="Free"
-    tone="free"
-    meta="Cross-platform"
-    summary="Pattern matching for malware triage."
-  />
-  <ResourceCard
-    title="010 Editor"
-    href="https://www.sweetscape.com/010editor/"
-    badge="Paid"
-    tone="paid"
-    meta="Windows, macOS, Linux"
-    summary="Hex editor with binary templates."
-  />
-</ResourceGrid>
+  <ResourceGrid>
+    <ResourceCard
+      title="Binwalk"
+      href="https://github.com/ReFirmLabs/binwalk"
+      badge="Free"
+      tone="free"
+      meta="Linux, macOS"
+      summary="Firmware extraction and analysis tooling."
+    />
 
-**Managed + mobile**
+    <ResourceCard
+      title="YARA"
+      href="https://virustotal.github.io/yara/"
+      badge="Free"
+      tone="free"
+      meta="Cross-platform"
+      summary="Pattern matching for malware triage."
+    />
 
-<ResourceGrid>
-  <ResourceCard
-    title="dnSpyEx"
-    href="https://github.com/dnSpyEx/dnSpy"
-    badge="Free"
-    tone="free"
-    meta="Windows"
-    summary=".NET decompiler and debugger."
-  />
-  <ResourceCard
-    title="JADX"
-    href="https://github.com/skylot/jadx"
-    badge="Free"
-    tone="free"
-    meta="Windows, macOS, Linux"
-    summary="Android DEX decompiler and viewer."
-  />
-  <ResourceCard
-    title="MobSF"
-    href="https://github.com/MobSF/Mobile-Security-Framework-MobSF"
-    badge="Free"
-    tone="free"
-    meta="Web"
-    summary="Mobile app static + dynamic analysis."
-  />
-  <ResourceCard
-    title="JEB Decompiler"
-    href="https://www.pnfsoftware.com/"
-    badge="Paid"
-    tone="paid"
-    meta="Windows, macOS, Linux"
-    summary="Commercial decompiler for mobile RE."
-  />
-</ResourceGrid>
+    <ResourceCard
+      title="010 Editor"
+      href="https://www.sweetscape.com/010editor/"
+      badge="Paid"
+      tone="paid"
+      meta="Windows, macOS, Linux"
+      summary="Hex editor with binary templates."
+    />
+  </ResourceGrid>
 
-**Web + red team**
+  **Managed + mobile**
 
-<ResourceGrid>
-  <ResourceCard
-    title="Nmap"
-    href="https://nmap.org/"
-    badge="Free"
-    tone="free"
-    meta="Cross-platform"
-    summary="Port scanning and service fingerprinting."
-  />
-  <ResourceCard
-    title="Burp Suite"
-    href="https://portswigger.net/burp"
-    badge="Freemium"
-    tone="freemium"
-    meta="Windows, macOS, Linux"
-    summary="Web proxy, repeater, and scanner."
-  />
-  <ResourceCard
-    title="OWASP ZAP"
-    href="https://www.zaproxy.org/"
-    badge="Free"
-    tone="free"
-    meta="Cross-platform"
-    summary="Open source web proxy and scanner."
-  />
-  <ResourceCard
-    title="ffuf"
-    href="https://github.com/ffuf/ffuf"
-    badge="Free"
-    tone="free"
-    meta="CLI"
-    summary="Fast content discovery and fuzzing."
-  />
-</ResourceGrid>
+  <ResourceGrid>
+    <ResourceCard
+      title="dnSpyEx"
+      href="https://github.com/dnSpyEx/dnSpy"
+      badge="Free"
+      tone="free"
+      meta="Windows"
+      summary=".NET decompiler and debugger."
+    />
+
+    <ResourceCard
+      title="JADX"
+      href="https://github.com/skylot/jadx"
+      badge="Free"
+      tone="free"
+      meta="Windows, macOS, Linux"
+      summary="Android DEX decompiler and viewer."
+    />
+
+    <ResourceCard
+      title="MobSF"
+      href="https://github.com/MobSF/Mobile-Security-Framework-MobSF"
+      badge="Free"
+      tone="free"
+      meta="Web"
+      summary="Mobile app static + dynamic analysis."
+    />
+
+    <ResourceCard
+      title="JEB Decompiler"
+      href="https://www.pnfsoftware.com/"
+      badge="Paid"
+      tone="paid"
+      meta="Windows, macOS, Linux"
+      summary="Commercial decompiler for mobile RE."
+    />
+  </ResourceGrid>
+
+  **Web + red team**
+
+  <ResourceGrid>
+    <ResourceCard
+      title="Nmap"
+      href="https://nmap.org/"
+      badge="Free"
+      tone="free"
+      meta="Cross-platform"
+      summary="Port scanning and service fingerprinting."
+    />
+
+    <ResourceCard
+      title="Burp Suite"
+      href="https://portswigger.net/burp"
+      badge="Freemium"
+      tone="freemium"
+      meta="Windows, macOS, Linux"
+      summary="Web proxy, repeater, and scanner."
+    />
+
+    <ResourceCard
+      title="OWASP ZAP"
+      href="https://www.zaproxy.org/"
+      badge="Free"
+      tone="free"
+      meta="Cross-platform"
+      summary="Open source web proxy and scanner."
+    />
+
+    <ResourceCard
+      title="ffuf"
+      href="https://github.com/ffuf/ffuf"
+      badge="Free"
+      tone="free"
+      meta="CLI"
+      summary="Fast content discovery and fuzzing."
+    />
+  </ResourceGrid>
 </CollapsibleSection>
 
----
+***
 
 ## Software
 
@@ -260,64 +277,70 @@ Start with the core kit. Add specialized tools only when you need them.
   label="Foundation"
   open
 >
-<ResourceGrid>
-  <ResourceCard
-    title="VMware Workstation"
-    href="https://www.vmware.com/products/workstation-player.html"
-    badge="Freemium"
-    tone="freemium"
-    meta="Windows, Linux"
-    summary="Reliable desktop virtualization."
-  />
-  <ResourceCard
-    title="VirtualBox"
-    href="https://www.virtualbox.org/"
-    badge="Free"
-    tone="free"
-    meta="Windows, macOS, Linux"
-    summary="Free VM host with snapshots."
-  />
-  <ResourceCard
-    title="Hyper-V"
-    href="https://learn.microsoft.com/virtualization/hyper-v-on-windows/"
-    badge="Free"
-    tone="free"
-    meta="Windows"
-    summary="Built-in Windows hypervisor."
-  />
-  <ResourceCard
-    title="Windows 11"
-    href="https://www.microsoft.com/windows/windows-11"
-    badge="Paid"
-    tone="paid"
-    meta="Windows"
-    summary="Great for WinDbg, .NET, and tooling."
-  />
-  <ResourceCard
-    title="Ubuntu"
-    href="https://ubuntu.com/"
-    badge="Free"
-    tone="free"
-    meta="Linux"
-    summary="General-purpose Linux base."
-  />
-  <ResourceCard
-    title="FLARE-VM"
-    href="https://github.com/mandiant/flare-vm"
-    badge="Free"
-    tone="free"
-    meta="Windows"
-    summary="Malware analysis environment."
-  />
-  <ResourceCard
-    title="REMnux"
-    href="https://remnux.org/"
-    badge="Free"
-    tone="free"
-    meta="Linux"
-    summary="Linux distro for malware analysis."
-  />
-</ResourceGrid>
+  <ResourceGrid>
+    <ResourceCard
+      title="VMware Workstation"
+      href="https://www.vmware.com/products/workstation-player.html"
+      badge="Freemium"
+      tone="freemium"
+      meta="Windows, Linux"
+      summary="Reliable desktop virtualization."
+    />
+
+    <ResourceCard
+      title="VirtualBox"
+      href="https://www.virtualbox.org/"
+      badge="Free"
+      tone="free"
+      meta="Windows, macOS, Linux"
+      summary="Free VM host with snapshots."
+    />
+
+    <ResourceCard
+      title="Hyper-V"
+      href="https://learn.microsoft.com/virtualization/hyper-v-on-windows/"
+      badge="Free"
+      tone="free"
+      meta="Windows"
+      summary="Built-in Windows hypervisor."
+    />
+
+    <ResourceCard
+      title="Windows 11"
+      href="https://www.microsoft.com/windows/windows-11"
+      badge="Paid"
+      tone="paid"
+      meta="Windows"
+      summary="Great for WinDbg, .NET, and tooling."
+    />
+
+    <ResourceCard
+      title="Ubuntu"
+      href="https://ubuntu.com/"
+      badge="Free"
+      tone="free"
+      meta="Linux"
+      summary="General-purpose Linux base."
+    />
+
+    <ResourceCard
+      title="FLARE-VM"
+      href="https://github.com/mandiant/flare-vm"
+      badge="Free"
+      tone="free"
+      meta="Windows"
+      summary="Malware analysis environment."
+    />
+
+    <ResourceCard
+      title="REMnux"
+      href="https://remnux.org/"
+      badge="Free"
+      tone="free"
+      meta="Linux"
+      summary="Linux distro for malware analysis."
+    />
+  </ResourceGrid>
 </CollapsibleSection>
 
 <CollapsibleSection
@@ -325,101 +348,110 @@ Start with the core kit. Add specialized tools only when you need them.
   subtitle="Keep lab builds reproducible and notes organized."
   label="Workflow"
 >
-<ResourceGrid>
-  <ResourceCard
-    title="Git"
-    href="https://git-scm.com/"
-    badge="Free"
-    tone="free"
-    meta="Cross-platform"
-    summary="Version control for scripts and notes."
-  />
-  <ResourceCard
-    title="VS Code"
-    href="https://code.visualstudio.com/"
-    badge="Free"
-    tone="free"
-    meta="Windows, macOS, Linux"
-    summary="Lightweight editor with great tooling."
-  />
-  <ResourceCard
-    title="Docker Desktop"
-    href="https://www.docker.com/products/docker-desktop/"
-    badge="Freemium"
-    tone="freemium"
-    meta="Windows, macOS, Linux"
-    summary="Container runtime for labs and tooling."
-  />
-  <ResourceCard
-    title="Vagrant"
-    href="https://www.vagrantup.com/"
-    badge="Free"
-    tone="free"
-    meta="Cross-platform"
-    summary="Repeatable VM builds for labs."
-  />
-  <ResourceCard
-    title="Obsidian"
-    href="https://obsidian.md/"
-    badge="Freemium"
-    tone="freemium"
-    meta="Windows, macOS, Linux"
-    summary="Local markdown notes and graphs."
-  />
-</ResourceGrid>
+  <ResourceGrid>
+    <ResourceCard
+      title="Git"
+      href="https://git-scm.com/"
+      badge="Free"
+      tone="free"
+      meta="Cross-platform"
+      summary="Version control for scripts and notes."
+    />
+
+    <ResourceCard
+      title="VS Code"
+      href="https://code.visualstudio.com/"
+      badge="Free"
+      tone="free"
+      meta="Windows, macOS, Linux"
+      summary="Lightweight editor with great tooling."
+    />
+
+    <ResourceCard
+      title="Docker Desktop"
+      href="https://www.docker.com/products/docker-desktop/"
+      badge="Freemium"
+      tone="freemium"
+      meta="Windows, macOS, Linux"
+      summary="Container runtime for labs and tooling."
+    />
+
+    <ResourceCard
+      title="Vagrant"
+      href="https://www.vagrantup.com/"
+      badge="Free"
+      tone="free"
+      meta="Cross-platform"
+      summary="Repeatable VM builds for labs."
+    />
+
+    <ResourceCard
+      title="Obsidian"
+      href="https://obsidian.md/"
+      badge="Freemium"
+      tone="freemium"
+      meta="Windows, macOS, Linux"
+      summary="Local markdown notes and graphs."
+    />
+  </ResourceGrid>
 </CollapsibleSection>
 
----
+***
 
 ## Learning resources
+
 <CollapsibleSection
   title="Learning resources"
   subtitle="Small, high-signal picks to avoid overwhelm."
   label="Start here"
   open
 >
-<ResourceGrid>
-  <ResourceCard
-    title="MITRE ATT&CK"
-    href="https://attack.mitre.org/"
-    badge="Free"
-    tone="free"
-    meta="Framework"
-    summary="Tactics, techniques, and detection ideas."
-  />
-  <ResourceCard
-    title="PortSwigger Web Security Academy"
-    href="https://portswigger.net/web-security"
-    badge="Free"
-    tone="free"
-    meta="Web labs"
-    summary="Hands-on labs for web testing and Burp skills."
-  />
-  <ResourceCard
-    title="OpenSecurityTraining2"
-    href="https://opensecuritytraining.info/"
-    badge="Free"
-    tone="free"
-    meta="Courses"
-    summary="Deep-dive RE, OS, and low-level training."
-  />
-  <ResourceCard
-    title="pwn.college"
-    href="https://pwn.college/"
-    badge="Free"
-    tone="free"
-    meta="Labs"
-    summary="Interactive binary exploitation and RE exercises."
-  />
-  <ResourceCard
-    title="TryHackMe"
-    href="https://tryhackme.com/"
-    badge="Freemium"
-    tone="freemium"
-    meta="Paths"
-    summary="Guided learning tracks for red team basics."
-  />
-</ResourceGrid>
+  <ResourceGrid>
+    <ResourceCard
+      title="MITRE ATT&CK"
+      href="https://attack.mitre.org/"
+      badge="Free"
+      tone="free"
+      meta="Framework"
+      summary="Tactics, techniques, and detection ideas."
+    />
+
+    <ResourceCard
+      title="PortSwigger Web Security Academy"
+      href="https://portswigger.net/web-security"
+      badge="Free"
+      tone="free"
+      meta="Web labs"
+      summary="Hands-on labs for web testing and Burp skills."
+    />
+
+    <ResourceCard
+      title="OpenSecurityTraining2"
+      href="https://opensecuritytraining.info/"
+      badge="Free"
+      tone="free"
+      meta="Courses"
+      summary="Deep-dive RE, OS, and low-level training."
+    />
+
+    <ResourceCard
+      title="pwn.college"
+      href="https://pwn.college/"
+      badge="Free"
+      tone="free"
+      meta="Labs"
+      summary="Interactive binary exploitation and RE exercises."
+    />
+
+    <ResourceCard
+      title="TryHackMe"
+      href="https://tryhackme.com/"
+      badge="Freemium"
+      tone="freemium"
+      meta="Paths"
+      summary="Guided learning tracks for red team basics."
+    />
+  </ResourceGrid>
 </CollapsibleSection>
 
 <CollapsibleSection
@@ -427,43 +459,46 @@ Start with the core kit. Add specialized tools only when you need them.
   subtitle="Intentionally vulnerable apps and labs."
   label="Safe targets"
 >
-<ResourceGrid>
-  <ResourceCard
-    title="OWASP Juice Shop"
-    href="https://owasp.org/www-project-juice-shop/"
-    badge="Free"
-    tone="free"
-    meta="Web app"
-    summary="Intentionally vulnerable web app."
-  />
-  <ResourceCard
-    title="DVWA"
-    href="https://dvwa.co.uk/"
-    badge="Free"
-    tone="free"
-    meta="Web app"
-    summary="Damn Vulnerable Web App."
-  />
-  <ResourceCard
-    title="Metasploitable"
-    href="https://information.rapid7.com/metasploitable-download.html"
-    badge="Free"
-    tone="free"
-    meta="VM"
-    summary="Classic intentionally vulnerable VM."
-  />
-  <ResourceCard
-    title="Hack The Box"
-    href="https://www.hackthebox.com/"
-    badge="Freemium"
-    tone="freemium"
-    meta="Platform"
-    summary="Guided labs and challenge boxes."
-  />
-</ResourceGrid>
+  <ResourceGrid>
+    <ResourceCard
+      title="OWASP Juice Shop"
+      href="https://owasp.org/www-project-juice-shop/"
+      badge="Free"
+      tone="free"
+      meta="Web app"
+      summary="Intentionally vulnerable web app."
+    />
+
+    <ResourceCard
+      title="DVWA"
+      href="https://dvwa.co.uk/"
+      badge="Free"
+      tone="free"
+      meta="Web app"
+      summary="Damn Vulnerable Web App."
+    />
+
+    <ResourceCard
+      title="Metasploitable"
+      href="https://information.rapid7.com/metasploitable-download.html"
+      badge="Free"
+      tone="free"
+      meta="VM"
+      summary="Classic intentionally vulnerable VM."
+    />
+
+    <ResourceCard
+      title="Hack The Box"
+      href="https://www.hackthebox.com/"
+      badge="Freemium"
+      tone="freemium"
+      meta="Platform"
+      summary="Guided labs and challenge boxes."
+    />
+  </ResourceGrid>
 </CollapsibleSection>
 
----
+***
 
 ## Suggested starter packs
 
@@ -473,41 +508,43 @@ Start with the core kit. Add specialized tools only when you need them.
   label="Downloads"
   open
 >
-Downloadable bundles you can swap out as your lab grows. Point the links to
-MediaFire, Dropbox, or Drive once you have the zips ready.
+  Downloadable bundles you can swap out as your lab grows. Point the links to
+  MediaFire, Dropbox, or Drive once you have the zips ready.
 
-<ResourceGrid>
-  <ResourceCard
-    title="Starter Pack: Core Tools"
-    href="https://example.com/starter-pack-tools"
-    badge="Pack"
-    tone="free"
-    meta="ZIP download"
-    summary="Foundational RE + red team tooling for a clean lab baseline."
-    tags={["tools", "baseline", "vm-ready"]}
-  />
-  <ResourceCard
-    title="Starter Pack: Books + References"
-    href="https://example.com/starter-pack-books"
-    badge="Pack"
-    tone="freemium"
-    meta="ZIP download"
-    summary="Curated PDFs, cheatsheets, and reference docs for quick lookup."
-    tags={["books", "references", "cheatsheets"]}
-  />
-  <ResourceCard
-    title="Starter Pack: Videos + Lessons"
-    href="https://example.com/starter-pack-lessons"
-    badge="Pack"
-    tone="freemium"
-    meta="ZIP download"
-    summary="Playlists, labs, and step-by-step lessons for the lab track."
-    tags={["videos", "lessons", "labs"]}
-  />
-</ResourceGrid>
+  <ResourceGrid>
+    <ResourceCard
+      title="Starter Pack: Core Tools"
+      href="https://example.com/starter-pack-tools"
+      badge="Pack"
+      tone="free"
+      meta="ZIP download"
+      summary="Foundational RE + red team tooling for a clean lab baseline."
+      tags={["tools", "baseline", "vm-ready"]}
+    />
+
+    <ResourceCard
+      title="Starter Pack: Books + References"
+      href="https://example.com/starter-pack-books"
+      badge="Pack"
+      tone="freemium"
+      meta="ZIP download"
+      summary="Curated PDFs, cheatsheets, and reference docs for quick lookup."
+      tags={["books", "references", "cheatsheets"]}
+    />
+
+    <ResourceCard
+      title="Starter Pack: Videos + Lessons"
+      href="https://example.com/starter-pack-lessons"
+      badge="Pack"
+      tone="freemium"
+      meta="ZIP download"
+      summary="Playlists, labs, and step-by-step lessons for the lab track."
+      tags={["videos", "lessons", "labs"]}
+    />
+  </ResourceGrid>
 </CollapsibleSection>
 
----
+***
 
 ## Hardware + lab interfaces
 
@@ -516,51 +553,55 @@ MediaFire, Dropbox, or Drive once you have the zips ready.
   subtitle="Interfaces, probes, and RF tools."
   label="Hardware"
 >
-<ResourceGrid>
-  <ResourceCard
-    title="Saleae Logic Analyzer"
-    href="https://www.saleae.com/"
-    badge="Paid"
-    tone="hardware"
-    meta="USB"
-    summary="Reliable digital capture and protocol decode."
-  />
-  <ResourceCard
-    title="Bus Pirate"
-    href="https://github.com/BusPirate/Bus_Pirate"
-    badge="Free"
-    tone="hardware"
-    meta="USB"
-    summary="Open hardware multi-protocol tool."
-  />
-  <ResourceCard
-    title="SEGGER J-Link"
-    href="https://www.segger.com/products/debug-probes/j-link/"
-    badge="Paid"
-    tone="hardware"
-    meta="JTAG/SWD"
-    summary="High-quality debug probe."
-  />
-  <ResourceCard
-    title="RTL-SDR"
-    href="https://www.rtl-sdr.com/"
-    badge="Paid"
-    tone="hardware"
-    meta="RF"
-    summary="Low-cost software defined radio."
-  />
-  <ResourceCard
-    title="Proxmark3"
-    href="https://proxmark.com/"
-    badge="Paid"
-    tone="hardware"
-    meta="RFID"
-    summary="RFID/NFC research platform."
-  />
-</ResourceGrid>
+  <ResourceGrid>
+    <ResourceCard
+      title="Saleae Logic Analyzer"
+      href="https://www.saleae.com/"
+      badge="Paid"
+      tone="hardware"
+      meta="USB"
+      summary="Reliable digital capture and protocol decode."
+    />
+
+    <ResourceCard
+      title="Bus Pirate"
+      href="https://github.com/BusPirate/Bus_Pirate"
+      badge="Free"
+      tone="hardware"
+      meta="USB"
+      summary="Open hardware multi-protocol tool."
+    />
+
+    <ResourceCard
+      title="SEGGER J-Link"
+      href="https://www.segger.com/products/debug-probes/j-link/"
+      badge="Paid"
+      tone="hardware"
+      meta="JTAG/SWD"
+      summary="High-quality debug probe."
+    />
+
+    <ResourceCard
+      title="RTL-SDR"
+      href="https://www.rtl-sdr.com/"
+      badge="Paid"
+      tone="hardware"
+      meta="RF"
+      summary="Low-cost software defined radio."
+    />
+
+    <ResourceCard
+      title="Proxmark3"
+      href="https://proxmark.com/"
+      badge="Paid"
+      tone="hardware"
+      meta="RFID"
+      summary="RFID/NFC research platform."
+    />
+  </ResourceGrid>
 </CollapsibleSection>
 
----
+***
 
 ## Hygiene rules that save you pain
 
