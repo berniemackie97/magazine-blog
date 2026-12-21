@@ -1,0 +1,45 @@
+---
+publication: berniescape
+issue: lost-follower
+section: quests
+format: field-notes
+difficulty: all
+publishedAt: "2026-12-21"
+headline: "An empty bank tab broke Zanik’s rescue"
+dek: "My test player had no bank at all. That was the one case my code already handled."
+summary: "How an unguarded bank scan broke Zanik's body inspection and lost-crate recovery with unused bank tabs, plus the search tab and crate-pickup gaps behind it."
+tags:
+  - bank
+  - quests
+  - testing
+draft: false
+order: 2
+coverPriority: 5
+---
+
+I had to write a bank test to find out why you couldn’t pick up a body.
+
+In BernieScape’s Death to the Dorgeshuun, I check whether you already have Zanik’s body in storage before I give you another copy. Later on, there’s a similar problem at the mill if you lose the crate she’s hiding in.
+
+A real player doesn't start with eleven live bank containers. The bank array starts filled with `null`, and each tab allocates only when you touch it. The final index is the bank search tab, a temporary view built during searches.
+
+My `bankContains` helper tried to be careful and put the optional chain in the wrong place.
+
+```js
+// before
+return (player.getBanks?.() ?? []).some(bank => (bank.getAmount?.(id) ?? 0) > 0);
+
+// after
+return (player.getBanks?.() ?? []).some((bank, tab) =>
+  tab !== Bank.BANK_SEARCH_TAB_INDEX && (bank?.getAmount(id) ?? 0) > 0);
+```
+
+On the first untouched tab, `bank` is `null` and `bank.getAmount` throws. Even with every tab allocated, scanning the search tab would treat a search view as owning the item. Worse, the crate pickup action wasn't calling `bankContains` at all, so it only checked inventory and a saved flag.
+
+The old quest test missed it because its fake player never defined `getBanks`. The optional chain fell back to `[]`, returned `false`, and never touched a real bank array.
+
+I moved the guard to the tab itself, skipped the search view and added the missing check to crate pickup. This time I used the actual `Player` class.
+
+I tried an empty bank, a zero-quantity placeholder, a match in the search tab alone and an actual item in storage. Only that last one should stop you picking up a replacement. I ran the same four cases for both parts of the quest.
+
+The annoying detail is that `Bank.owns` already exists and handles null tabs, placeholders, and the search tab. This quest still runs its own loop, and the player's `banks` field is still typed as a non-null array, so TypeScript won't stop the next plugin from writing the same bug.

@@ -1,11 +1,11 @@
 ---
-import { site } from "../../config/site";
+import { urls } from "../../lib/urls";
 ---
 
 <header class="stand">
   <div class="copy">
-    <h1>In progress,<br /><mark>in print.</mark></h1>
-    <p>Hey, I’m {site.author}. This is my devlog of guides, writeups, and experiments, printed one issue at a time.</p>
+    <h1>Bernie’s<br /><mark>devlog.</mark></h1>
+    <p>I’m rebuilding Conquer Online, scripting quests for BernieScape and making games on Roblox. <a class="lead" href={urls.post("jump-arc")}>Why my players teleported →</a></p>
   </div>
   <svg viewBox="0 0 440 300" aria-hidden="true" class="reader" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
     <defs>
@@ -47,7 +47,7 @@ import { site } from "../../config/site";
     <path d="M32 60q1 27 25 29-24 3-25 30-4-25-25-30 23-4 25-29ZM364 13q3 31 30 34-26 2-30 35-4-31-29-35 25-2 29-34Z" fill="var(--lemon)" stroke-width="4"/>
     <path d="m310 86 20-10m-14 25 27-1m-26 14 15 6M69 28l-8-13m-9 27L34 32" stroke-width="6"/>
   </svg>
-  <a href="#rack">
+  <a class="pull" href="#rack">
     Pull one off the rack
     <svg width="57" height="36" viewBox="0 0 57 36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
       <path d="M3 4q42-5 47 28m-14-9 14 9 4-17"/>
@@ -67,7 +67,7 @@ import { site } from "../../config/site";
 
   h1 {
     margin: 0;
-    font: 400 7.9cqi/.91 var(--font-display);
+    font: 400 8.3cqi/.94 var(--font-display);
     text-transform: uppercase;
     letter-spacing: -.065em;
   }
@@ -85,7 +85,7 @@ import { site } from "../../config/site";
     text-wrap: pretty;
   }
 
-  a {
+  .pull {
     position: absolute;
     bottom: 12%;
     right: 36%;
@@ -98,8 +98,9 @@ import { site } from "../../config/site";
     transform: rotate(-7deg);
   }
 
-  a svg { transform: translateY(14px); }
-  a:hover { color: var(--coral-ink); }
+  .lead { display: block; width: fit-content; margin-top: .5em; font-weight: 700; }
+  .pull svg { transform: translateY(14px); }
+  .pull:hover { color: var(--coral-ink); }
   .reader { width: 100%; }
   .book, .eyes { transform-box: fill-box; transform-origin: center; }
 
@@ -111,7 +112,7 @@ import { site } from "../../config/site";
   @keyframes blink { 40%, 60% { transform: scaleY(.08); } }
 
   @container (width < 1080px) {
-    a { display: none; }
+    .pull { display: none; }
     p { max-width: 92%; }
   }
 

@@ -18,7 +18,7 @@ const { model } = Astro.props;
   </div>
   <span class:list={["title", { compact: model.title.length > 14 }]}>{model.title}</span>
   {model.dek && <span class="dek">{model.dek}</span>}
-  <div class="art"><PrintArt template="field-notes" edition={model.number} tags={model.tags} /></div>
+  <div class="art"><PrintArt issue={model.issue} template="field-notes" edition={model.number} tags={model.tags} /></div>
   <div class="bottom">
     {
       model.lines.length > 0 && (

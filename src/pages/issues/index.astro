@@ -18,7 +18,7 @@ const issueCount = shelves.reduce((sum, shelf) => sum + shelf.items.length, 0);
     <PageHero
       title="The whole"
       highlight="rack."
-      lede={`${issueCount} ${issueCount === 1 ? "issue" : "issues"} across ${shelves.length} publications. Hover to pull one out, click to open it.`}
+      lede={`${issueCount} ${issueCount === 1 ? "issue" : "issues"} across ${shelves.length} publications. Open a cover for the full contents.`}
     />
     <RackFrame>
       {

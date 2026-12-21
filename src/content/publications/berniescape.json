@@ -1,0 +1,37 @@
+{
+  "name": "BernieScape",
+  "description": "My browser-based RuneScape server. I’m getting quests playable from the first dialogue to the reward, including all the ways I can walk away halfway through.",
+  "kicker": "Quest by quest",
+  "accent": "#006850",
+  "paperAccent": "#006047",
+  "featured": true,
+  "sections": [
+    {
+      "id": "quests",
+      "label": "Quest scripting"
+    },
+    {
+      "id": "tools",
+      "label": "Quest helper"
+    }
+  ],
+  "cover": {
+    "template": "field-notes",
+    "paper": "#fff4ce",
+    "ink": "#192f2c",
+    "accent": "#006850",
+    "spine": "#153934"
+  },
+  "theme": {
+    "scheme": "light",
+    "background": "#fff6dc",
+    "surface": "#fffdf3",
+    "text": "#19302d",
+    "textMuted": "#495f55",
+    "accent": "#006047",
+    "accentAlt": "#8e3922",
+    "border": "#cbc5a8",
+    "headingFont": "hand",
+    "bodyFont": "body"
+  }
+}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" fill="none" font-family="monospace" font-size="20" font-weight="bold">
+  <rect width="640" height="330" fill="#0c1730"/>
+  <path d="M46 260H594M46 204H594M46 148H594M46 92H594M46 260V62M183 260V62M320 260V62M457 260V62M594 260V62" stroke="#405370" stroke-dasharray="4 6"/>
+  <g fill="#73e7f1">
+    <text x="38" y="38">● FLAT</text>
+    <text x="185" y="38" fill="#ffac77">◆ MIDDLE TILE +30</text>
+    <text x="595" y="38" text-anchor="end" fill="#eae4cf">HEIGHT (PX)</text>
+    <path stroke="#73e7f1" fill="none" stroke-width="4" d="M46 260 183 199.8 320 171.85 457 199.8 594 260"/>
+    <circle cx="183" cy="199.8" r="7"/><circle cx="320" cy="171.85" r="7"/><circle cx="457" cy="199.8" r="7"/>
+    <text x="183" y="233" text-anchor="middle">28</text><text x="320" y="205" text-anchor="middle">41</text><text x="457" y="233" text-anchor="middle">28</text>
+  </g>
+  <g fill="#ffac77" text-anchor="middle">
+    <path stroke="#ffac77" fill="none" stroke-width="4" d="M46 260 183 152.5 320 107.35 457 152.5 594 260"/>
+    <path d="M183 142.5l10 10-10 10-10-10ZM320 97.35l10 10-10 10-10-10ZM457 142.5l10 10-10 10-10-10Z"/>
+    <text x="183" y="130">50</text><text x="320" y="85">71</text><text x="457" y="130">50</text>
+  </g>
+  <g fill="#eae4cf" text-anchor="middle">
+    <circle cx="46" cy="260" r="7"/><circle cx="594" cy="260" r="7"/>
+    <text x="46" y="298">START</text><text x="183" y="298">¼</text><text x="320" y="298">½</text><text x="457" y="298">¾</text><text x="594" y="298">END</text>
+  </g>
+</svg>

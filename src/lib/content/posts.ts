@@ -35,7 +35,12 @@ export async function getPosts(): Promise<Post[]> {
       (p) =>
         !p.issueSlug || !hiddenIssues.has(`${p.publicationId}/${p.issueSlug}`),
     )
-    .sort((a, b) => compareIsoDatesDesc(a.publishedAt, b.publishedAt));
+    .sort(
+      (a, b) =>
+        compareIsoDatesDesc(a.publishedAt, b.publishedAt) ||
+        a.order - b.order ||
+        a.id.localeCompare(b.id),
+    );
   await assertReferences(posts);
   return posts;
 }

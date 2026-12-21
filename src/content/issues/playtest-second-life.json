@@ -1,0 +1,17 @@
+{
+  "publication": "playtest",
+  "slug": "second-life",
+  "title": "Respawn",
+  "volume": 1,
+  "number": 1,
+  "date": "2026-12-21",
+  "visibility": "public",
+  "status": "locked",
+  "editorNote": "One of the nastier ways to die in ZedZone was to get stuck waiting for the character creator to come back. Here’s the part of the spawn code I changed.",
+  "coverDek": "My ZedZone survival build",
+  "coverLines": [
+    "Stuck after death",
+    "Rosewood’s backward doors"
+  ],
+  "price": "Free"
+}

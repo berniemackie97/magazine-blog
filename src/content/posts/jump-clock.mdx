@@ -1,0 +1,44 @@
+---
+publication: openconquer
+issue: hang-time
+section: jumps
+format: field-notes
+difficulty: all
+publishedAt: "2026-12-21"
+headline: "I charged a twelve-tile jump as twelve walks"
+dek: "My server could send you right back where you started for jumping in the middle of a normal step."
+summary: "Why sharing a server-side movement pacer between walking and jumping rejected valid Conquer Online input, and how a 643 ms four-sample ring fixed it."
+tags:
+  - server
+  - movement
+  - anti-cheat
+draft: false
+order: 2
+coverPriority: 5
+---
+
+Here’s the shortest way I can reproduce the problem on my OpenConquer server. Take a step, immediately jump twelve tiles, then try to walk again.
+
+The original 5517 client is happy to send the jump while your foot’s still in the air. My server saw two movement commands too close together and sent a position correction. On screen, you’d snap back.
+
+I’d put walking and jumping on one clock. The walking allowance was 125 milliseconds per tile. I charged a twelve-tile jump a second and a half on either side. Even if I accepted the jump, I’d still be telling the player it was too soon to walk.
+
+## Two clocks
+
+I pulled jumps out into a separate `WorldJumpPacer`, leaving `WorldWalkPacer` strictly for walks (`125` ms per single-tile step, `250` ms for two-tile steps). A walk no longer delays the next jump, and a jump no longer delays the next walk.
+
+`WorldJumpPacer` keeps a four-sample ring buffer of accepted arrival times from `Stopwatch.GetTimestamp()`. The first four jumps pass. Starting on the fifth jump, the pacer checks the three intervals ending at this jump against a minimum average of 643 milliseconds. That’s 1,929 milliseconds across all three.
+
+```csharp
+long windowStart = _accepted[(_oldest + 1) % RingSize];
+if (serverTimestamp - windowStart < s_minimumWindowTicks)
+{
+    return false;
+}
+```
+
+A rejected jump never goes into that history. I use the server’s clock for spacing. The timestamp from the client tells me if I’ve already seen the move or if it arrived out of order.
+
+I got the 643 millisecond figure from older server behavior. I can’t establish that the 5517 server used exactly that number. The shortest ground jump I’m modeling on the client has a nominal duration of 660 milliseconds, so the two at least make sense together.
+
+The test I care about here is the one with Alice. She walks, jumps twelve tiles immediately and walks again after 200 milliseconds. That’s long enough to clear the walking delay and well inside the old 1,500 millisecond penalty. I check her coordinates after each move. She gets to keep all three.

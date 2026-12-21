@@ -2,7 +2,7 @@
 
 # The Rack
 
-Guides, writeups, and experiments published as virtual magazines. Live at [the-rack.vercel.app](https://the-rack.vercel.app).
+Bernie’s game devlog. Rebuilding Conquer Online 5517, scripting quests for BernieScape and making BunkerAuction and ZedZone on Roblox. Live at [the-rack.vercel.app](https://the-rack.vercel.app).
 
 Built with Astro, MDX, and zero client-side frameworks. Public reading pages are static; Studio uses authenticated server-rendered routes.
 

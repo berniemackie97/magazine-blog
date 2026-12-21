@@ -1,0 +1,80 @@
+---
+publication: berniescape
+issue: lost-follower
+section: quests
+format: feature
+difficulty: all
+publishedAt: "2026-12-21"
+headline: "Zanik followed me but I couldn’t talk to her"
+dek: "I fixed the follower number on my BernieScape server. Then I tried to account for a player who already had a pet."
+summary: "Why Zanik's follower forms lost their Talk-to option whenever the follower slot stayed stale or held a pet, and how both server and client gates changed."
+tags:
+  - followers
+  - menus
+  - quests
+draft: false
+order: 1
+coverPriority: 10
+---
+
+One of the stranger bugs in my browser client for BernieScape was a perfectly functional quest follower. Zanik could walk around Lumbridge behind you in Death to the Dorgeshuun. Right-click her and you couldn’t ask her about the town.
+
+I had a pretty good reason to think the menu would work. Both versions of Zanik in the game data have a Talk-to option. Both are marked as interactable. They’re also both marked as followers, which is where my client decided to stop building the menu.
+
+## Which Zanik?
+
+The first mistake was mine on the server. The client reads your active follower index from the bottom half of a number the server sends it, called a varp. All ones in that half means “no follower.” My sync function packed Zanik's NPC type into the upper 16 bits and kept whatever happened to be in the bottom half.
+
+```js
+// before
+const id = following ? npc.getContentId(player) : 0;
+if (following || ownSlot) sender.sendConfig(VARP_FOLLOWER_NPC, (id << 16) | (current & 65535));
+```
+
+If you didn't already have a follower, `current & 65535` stayed at the empty sentinel and the client decoded `-1`. Because Zanik's follower forms carry the `isFollower` flag in the cache, the client checked whether her server index matched `followerIndex`, saw `-1`, and dropped every menu entry.
+
+I changed the server sync to publish her live actor index while she's following, and clear the slot back to `-1` only if Zanik owned it.
+
+```js
+// after
+const index = following ? npc.getIndex() : -1;
+if (index > 0 && index < 65535) {
+  const value = (npc.getContentId(player) << 16) | index;
+  if (value !== current) sender.sendConfig(VARP_FOLLOWER_NPC, value);
+} else if (ownSlot) {
+  sender.sendConfig(VARP_FOLLOWER_NPC, -1);
+}
+```
+
+## Pets still own the slot
+
+Publishing the real index only fixes players who don't have a pet out. The client has one follower varp slot, and pets own it. My server guard intentionally leaves that slot alone when another follower occupies it so Zanik doesn't hijack your pet or clear it on despawn.
+
+That left a mismatch. Zanik is synchronized only to her owner by the server, so nobody else can see or click her anyway. Running her through the public pet gate meant anyone doing the quest with a pet still got a dead menu.
+
+I pulled the rule into a shared helper and wired it into the menu builder and the code that handles clicks in the scene. Here’s the check with the types stripped out.
+
+```ts
+export function npcFollowerMenuAllowed(type, npcIndex, followerIndex) {
+  return !type.isFollower
+    || type.id === DTTD_ZANIK_FOLLOWER
+    || type.id === DTTD_ZANIK_FOLLOWER_HAM
+    || npcIndex === followerIndex;
+}
+```
+
+Ordinary pets stay locked to `npcIndex === followerIndex`. Only Zanik's two named follower forms, normal and H.A.M.-robed, bypass the single-slot pet gate.
+
+## Six ways to click one NPC
+
+I loaded both forms from the cache in the scene menu test. For each one I checked three cases.
+
+| Follower slot | Expected menu |
+| --- | --- |
+| Empty | Talk-to Zanik |
+| Zanik’s current index | Talk-to Zanik |
+| Someone else’s index, like my pet’s | Talk-to Zanik |
+
+The last row is why I needed the client change. On the server I also check what happens when Zanik goes away. If a pet owned that slot before she arrived, the same pet had better own it afterward.
+
+I’m still naming the two Zanik forms explicitly. The next time I give a player a quest companion, I’d like to tell the client who can see it without having to teach the menu builder another NPC’s name.

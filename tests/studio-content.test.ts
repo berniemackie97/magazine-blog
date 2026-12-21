@@ -12,9 +12,9 @@ import {
   validateLibrary,
 } from "../src/lib/studio/content";
 import { mdxPolicy, safeUrl } from "../src/lib/studio/mdx-policy";
-const article = "src/content/posts/signal-hunt.mdx";
+const article = "src/content/posts/jump-arc.mdx";
 describe("editorial content", () => {
-  it("round-trips the real component-rich article without altering its body", async () => {
+  it("round-trips the published article without altering its body", async () => {
     const source = await readFile(article, "utf8");
     const entry = decode(article, source);
     const serialized = encode(entry);
@@ -36,8 +36,8 @@ describe("editorial content", () => {
     expect(() => validateLibrary([post])).toThrow("existing publication");
   });
   it("allows unused section removal and explains references that block removal or ID changes", async () => {
-    const publicationPath = "src/content/publications/field-guide.json";
-    const postPath = "src/content/posts/ridge-beacon.mdx";
+    const publicationPath = "src/content/publications/openconquer.json";
+    const postPath = "src/content/posts/jump-arc.mdx";
     const publication = decode(
       publicationPath,
       await readFile(publicationPath, "utf8"),
@@ -49,7 +49,7 @@ describe("editorial content", () => {
       id: string;
       label: string;
     }[];
-    publication.data.sections = sections.filter((s) => s.id !== "lab");
+    publication.data.sections = sections.filter((s) => s.id !== "rendering");
     expect(() => validateLibrary([publication, post])).not.toThrow();
 
     for (const removed of [true, false]) {
@@ -59,11 +59,11 @@ describe("editorial content", () => {
             s.id === post.data.section ? { ...s, id: "renamed" } : s,
           );
       expect(() => validateLibrary([publication, post])).toThrow(
-        `Article "${post.data.headline}" (${post.id}) uses section "dispatch" in publication "Field Guide". Restore that section, or move the article to an existing section and save it before removing the section or changing its ID.`,
+        `Article "${post.data.headline}" (${post.id}) uses section "jumps" in publication "OpenConquer". Restore that section, or move the article to an existing section and save it before removing the section or changing its ID.`,
       );
     }
 
-    post.data.section = "trail";
+    post.data.section = "rendering";
     expect(() => validateLibrary([publication, post])).not.toThrow();
   });
   it.each(["../../package", "hello/world", "Foo", "a%2fb", "a\\b", "a\u0000"])(

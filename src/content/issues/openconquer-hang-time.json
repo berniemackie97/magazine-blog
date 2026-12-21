@@ -1,0 +1,17 @@
+{
+  "publication": "openconquer",
+  "slug": "hang-time",
+  "title": "Hang Time",
+  "volume": 1,
+  "number": 2,
+  "date": "2026-12-21",
+  "visibility": "public",
+  "status": "locked",
+  "editorNote": "A jump looked fine on the original client. In mine, the other player vanished and reappeared at the destination. I had the right tile and none of the trip.",
+  "coverDek": "Rebuilding the 5517 jump",
+  "coverLines": [
+    "The 41-pixel arc",
+    "A clock just for jumps"
+  ],
+  "price": "Free"
+}

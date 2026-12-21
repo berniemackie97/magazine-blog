@@ -15,7 +15,8 @@
       "posts": [
         "praxis-forking-the-workspace",
         "newsroom-in-the-repo"
-      ]
+      ],
+      "retiredAt": "2026-12-21"
     },
     {
       "file": "src/content/issues/field-guide-wire-before-world.json",
@@ -29,6 +30,97 @@
       "status": "locked",
       "posts": [
         "one-protocol-many-hosts"
+      ],
+      "retiredAt": "2026-12-21"
+    },
+    {
+      "file": "src/content/issues/berniescape-ghost-ship.json",
+      "publication": "berniescape",
+      "slug": "ghost-ship",
+      "title": "Ghosts Ahoy",
+      "volume": 1,
+      "number": 1,
+      "date": "2026-12-21",
+      "visibility": "public",
+      "status": "locked",
+      "posts": [
+        "ghost-route",
+        "rune-draw"
+      ]
+    },
+    {
+      "file": "src/content/issues/berniescape-lost-follower.json",
+      "publication": "berniescape",
+      "slug": "lost-follower",
+      "title": "Lost Follower",
+      "volume": 1,
+      "number": 2,
+      "date": "2026-12-21",
+      "visibility": "public",
+      "status": "locked",
+      "posts": [
+        "zanik-menu",
+        "empty-bank"
+      ]
+    },
+    {
+      "file": "src/content/issues/openconquer-footwork.json",
+      "publication": "openconquer",
+      "slug": "footwork",
+      "title": "Footwork",
+      "volume": 1,
+      "number": 1,
+      "date": "2026-12-21",
+      "visibility": "public",
+      "status": "locked",
+      "posts": [
+        "queued-steps",
+        "frame-zero"
+      ]
+    },
+    {
+      "file": "src/content/issues/openconquer-hang-time.json",
+      "publication": "openconquer",
+      "slug": "hang-time",
+      "title": "Hang Time",
+      "volume": 1,
+      "number": 2,
+      "date": "2026-12-21",
+      "visibility": "public",
+      "status": "locked",
+      "posts": [
+        "jump-arc",
+        "jump-clock"
+      ]
+    },
+    {
+      "file": "src/content/issues/playtest-blind-vault.json",
+      "publication": "playtest",
+      "slug": "blind-vault",
+      "title": "Blind Bid",
+      "volume": 1,
+      "number": 2,
+      "date": "2026-12-21",
+      "visibility": "public",
+      "status": "locked",
+      "posts": [
+        "vault-tell",
+        "insurance"
+      ]
+    },
+    {
+      "file": "src/content/issues/playtest-second-life.json",
+      "publication": "playtest",
+      "slug": "second-life",
+      "title": "Respawn",
+      "volume": 1,
+      "number": 1,
+      "date": "2026-12-21",
+      "visibility": "public",
+      "status": "locked",
+      "posts": [
+        "stuck-spawn",
+        "rosewood"
       ]
     }
   ],
@@ -47,7 +139,7 @@
         "model": "deepseek-v4.1-flash-free",
         "variant": "high"
       },
-      "status": "published",
+      "status": "retired",
       "history": [
         {
           "at": "2026-12-21",
@@ -68,6 +160,11 @@
           "at": "2026-12-21",
           "status": "published",
           "note": "Editorial overhaul: replaced architecture-tour framing with a three-trap escalation story (MDX RCE + worker DOM bug, Vite HMR reloading the editor, hosted OAuth + vercel-ignore), switched to section: lab / format: postmortem, and assigned to issue field-guide/ship-it-yourself (Vol. 1 No. 2, order: 2, coverPriority: 8)."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "retired",
+          "note": "Replaced in the game devlog relaunch. Prior copy is in Git at 43d60759."
         }
       ],
       "review": {
@@ -89,7 +186,7 @@
         "model": "muse-ember-1.1-free",
         "variant": "high"
       },
-      "status": "published",
+      "status": "retired",
       "history": [
         {
           "at": "2026-12-21",
@@ -110,6 +207,11 @@
           "at": "2026-12-21",
           "status": "published",
           "note": "Editorial overhaul: stripped README recap and rebuilt as lead feature for issue field-guide/ship-it-yourself (Vol. 1 No. 2, order: 1, coverPriority: 9) with concrete fork/release scars from Praxis."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "retired",
+          "note": "Replaced in the game devlog relaunch. Prior copy is in Git at 43d60759."
         }
       ],
       "review": {
@@ -131,7 +233,7 @@
         "model": "nemotron-3.5-super-vl-free",
         "variant": "high"
       },
-      "status": "published",
+      "status": "retired",
       "history": [
         {
           "at": "2026-12-21",
@@ -152,6 +254,11 @@
           "at": "2026-12-21",
           "status": "published",
           "note": "Editorial overhaul: flipped angle from dry wire-spec summary to the Rust-to-C++23 client transplant (PR #167) and the yak-shaving vs. foundation tradeoff, switched to section: lab / format: field-notes, and assigned to issue field-guide/wire-before-world (Vol. 1 No. 3, order: 1, coverPriority: 7)."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "retired",
+          "note": "Replaced in the game devlog relaunch. Prior copy is in Git at 43d60759."
         }
       ],
       "review": {
@@ -251,6 +358,402 @@
         "editor": "gemini-4-neon",
         "notes": "Verdict: REJECT. Two fatal problems: (1) Factually wrong on its headline complaint—the draft claims getFreshShelf(6) does no date comparison and takes arbitrary list order, when getIssues() in src/lib/content/issues.ts explicitly sorts newest-first via compareIsoDatesDesc(a.date, b.date). (2) Weak, self-referential topic: with newsroom-in-the-repo already covering The Rack's real engineering story, a second meta-post dissecting CSS hover tilts (--dur-lift), tiltFor, and magazine-rack metaphors is filler nobody outside the repo will click. Kept in backlog/drafts/ for the record."
       }
+    },
+    {
+      "file": "src/content/posts/jump-arc.mdx",
+      "slug": "jump-arc",
+      "title": "I got the landing right and skipped the whole jump",
+      "publication": "openconquer",
+      "issue": "hang-time",
+      "section": "jumps",
+      "format": "feature",
+      "topic": "In my Conquer Online client, other players blinked across the map. Getting them airborne took a second client and a hill.",
+      "writtenBy": {
+        "provider": "antigravity",
+        "model": "gemini-4-neon",
+        "variant": "high"
+      },
+      "status": "published",
+      "history": [
+        {
+          "at": "2026-12-21",
+          "status": "pending",
+          "note": "OpenConquerClient b6b1a88d, WORLD-030 and WorldJumpArcTests"
+        },
+        {
+          "at": "2026-12-21",
+          "status": "approved",
+          "note": "Edited against project code and test cases."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "published",
+          "note": "Included in the game devlog relaunch."
+        }
+      ]
+    },
+    {
+      "file": "src/content/posts/jump-clock.mdx",
+      "slug": "jump-clock",
+      "title": "I charged a twelve-tile jump as twelve walks",
+      "publication": "openconquer",
+      "issue": "hang-time",
+      "section": "jumps",
+      "format": "field-notes",
+      "topic": "My server could send you right back where you started for jumping in the middle of a normal step.",
+      "writtenBy": {
+        "provider": "antigravity",
+        "model": "gemini-4-neon",
+        "variant": "high"
+      },
+      "status": "published",
+      "history": [
+        {
+          "at": "2026-12-21",
+          "status": "pending",
+          "note": "OpenConquerServer a462d80, WorldJumpPacerTests and WorldMovementPacingTests"
+        },
+        {
+          "at": "2026-12-21",
+          "status": "approved",
+          "note": "Edited against project code and test cases."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "published",
+          "note": "Included in the game devlog relaunch."
+        }
+      ]
+    },
+    {
+      "file": "src/content/posts/queued-steps.mdx",
+      "slug": "queued-steps",
+      "title": "My players walked like chess pieces",
+      "publication": "openconquer",
+      "issue": "footwork",
+      "section": "rendering",
+      "format": "feature",
+      "topic": "The legs moved. The character snapped a whole tile forward. I needed two different answers to “Where is this player?”",
+      "writtenBy": {
+        "provider": "antigravity",
+        "model": "gemini-4-neon",
+        "variant": "high"
+      },
+      "status": "published",
+      "history": [
+        {
+          "at": "2026-12-21",
+          "status": "pending",
+          "note": "OpenConquerClient 27e15e12 and b6b1a88d, WORLD-029 and WorldRolePlaybackTests"
+        },
+        {
+          "at": "2026-12-21",
+          "status": "approved",
+          "note": "Edited against project code and test cases."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "published",
+          "note": "Included in the game devlog relaunch."
+        }
+      ]
+    },
+    {
+      "file": "src/content/posts/frame-zero.mdx",
+      "slug": "frame-zero",
+      "title": "I fixed walking. Then I watched the feet stop.",
+      "publication": "openconquer",
+      "issue": "footwork",
+      "section": "rendering",
+      "format": "field-notes",
+      "topic": "Two characters with the same outfit shared an animation clock. The second one could stop halfway through a pose.",
+      "writtenBy": {
+        "provider": "antigravity",
+        "model": "gemini-4-neon",
+        "variant": "high"
+      },
+      "status": "published",
+      "history": [
+        {
+          "at": "2026-12-21",
+          "status": "pending",
+          "note": "OpenConquerClient 68f8e419, WorldRolePlaybackTests"
+        },
+        {
+          "at": "2026-12-21",
+          "status": "approved",
+          "note": "Edited against project code and test cases."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "published",
+          "note": "Included in the game devlog relaunch."
+        }
+      ]
+    },
+    {
+      "file": "src/content/posts/zanik-menu.mdx",
+      "slug": "zanik-menu",
+      "title": "Zanik followed me but I couldn’t talk to her",
+      "publication": "berniescape",
+      "issue": "lost-follower",
+      "section": "quests",
+      "format": "feature",
+      "topic": "I fixed the follower number on my BernieScape server. Then I tried to account for a player who already had a pet.",
+      "writtenBy": {
+        "provider": "antigravity",
+        "model": "gemini-4-neon",
+        "variant": "high"
+      },
+      "status": "published",
+      "history": [
+        {
+          "at": "2026-12-21",
+          "status": "pending",
+          "note": "BernieScape b03a5fe1 through a44f90e5, NpcOpsVisibility and follower lifecycle tests"
+        },
+        {
+          "at": "2026-12-21",
+          "status": "approved",
+          "note": "Edited against project code and test cases."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "published",
+          "note": "Included in the game devlog relaunch."
+        }
+      ]
+    },
+    {
+      "file": "src/content/posts/empty-bank.mdx",
+      "slug": "empty-bank",
+      "title": "An empty bank tab broke Zanik’s rescue",
+      "publication": "berniescape",
+      "issue": "lost-follower",
+      "section": "quests",
+      "format": "field-notes",
+      "topic": "My test player had no bank at all. That was the one case my code already handled.",
+      "writtenBy": {
+        "provider": "antigravity",
+        "model": "gemini-4-neon",
+        "variant": "high"
+      },
+      "status": "published",
+      "history": [
+        {
+          "at": "2026-12-21",
+          "status": "pending",
+          "note": "BernieScape 70e6a7e8 and dorgeshuun-optional-tour.test.cjs"
+        },
+        {
+          "at": "2026-12-21",
+          "status": "approved",
+          "note": "Edited against project code and test cases."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "published",
+          "note": "Included in the game devlog relaunch."
+        }
+      ]
+    },
+    {
+      "file": "src/content/posts/ghost-route.mdx",
+      "slug": "ghost-route",
+      "title": "My quest guide sent you to a gate you couldn’t pay for",
+      "publication": "berniescape",
+      "issue": "ghost-ship",
+      "section": "tools",
+      "format": "feature",
+      "topic": "Getting Ghosts Ahoy working in BernieScape took me from a charter ship to a half-full bone grinder.",
+      "writtenBy": {
+        "provider": "antigravity",
+        "model": "gemini-4-neon",
+        "variant": "high"
+      },
+      "status": "published",
+      "history": [
+        {
+          "at": "2026-12-21",
+          "status": "pending",
+          "note": "BernieScape 741ecdb7 and quest-guides-ghosts-ahoy.test.cjs"
+        },
+        {
+          "at": "2026-12-21",
+          "status": "approved",
+          "note": "Edited against project code and test cases."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "published",
+          "note": "Included in the game devlog relaunch."
+        }
+      ]
+    },
+    {
+      "file": "src/content/posts/rune-draw.mdx",
+      "slug": "rune-draw",
+      "title": "I had to beat Robin and then close the window",
+      "publication": "berniescape",
+      "issue": "ghost-ship",
+      "section": "tools",
+      "format": "field-notes",
+      "topic": "In BernieScape, clicking the X and walking away from Rune-Draw took two different paths. Only one finished the game.",
+      "writtenBy": {
+        "provider": "antigravity",
+        "model": "gemini-4-neon",
+        "variant": "high"
+      },
+      "status": "published",
+      "history": [
+        {
+          "at": "2026-12-21",
+          "status": "pending",
+          "note": "BernieScape 3d134215 and quest-guides-runedraw-close.test.cjs"
+        },
+        {
+          "at": "2026-12-21",
+          "status": "approved",
+          "note": "Edited against project code and test cases."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "published",
+          "note": "Included in the game devlog relaunch."
+        }
+      ]
+    },
+    {
+      "file": "src/content/posts/vault-tell.mdx",
+      "slug": "vault-tell",
+      "title": "My blind auction gave away the trap",
+      "publication": "playtest",
+      "issue": "blind-vault",
+      "section": "bunker-auction",
+      "format": "feature",
+      "topic": "I limited the X-ray to one crate, then gave every bidder an extra clue for free in the code that makes the vault sparkle.",
+      "writtenBy": {
+        "provider": "antigravity",
+        "model": "gemini-4-neon",
+        "variant": "high"
+      },
+      "status": "published",
+      "history": [
+        {
+          "at": "2026-12-21",
+          "status": "pending",
+          "note": "BunkerAuction 0b4f07e and local VaultGeneratorService working copy"
+        },
+        {
+          "at": "2026-12-21",
+          "status": "approved",
+          "note": "Edited against project code and test cases."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "published",
+          "note": "Included in the game devlog relaunch."
+        }
+      ]
+    },
+    {
+      "file": "src/content/posts/insurance.mdx",
+      "slug": "insurance",
+      "title": "I sold insurance after the accident",
+      "publication": "playtest",
+      "issue": "blind-vault",
+      "section": "bunker-auction",
+      "format": "field-notes",
+      "topic": "The only relics my game would insure were the ones that had already survived the repair bench.",
+      "writtenBy": {
+        "provider": "antigravity",
+        "model": "gemini-4-neon",
+        "variant": "high"
+      },
+      "status": "published",
+      "history": [
+        {
+          "at": "2026-12-21",
+          "status": "pending",
+          "note": "BunkerAuction 0b4f07e, RefurbRegistry and RestorationService"
+        },
+        {
+          "at": "2026-12-21",
+          "status": "approved",
+          "note": "Edited against project code and test cases."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "published",
+          "note": "Included in the game devlog relaunch."
+        }
+      ]
+    },
+    {
+      "file": "src/content/posts/stuck-spawn.mdx",
+      "slug": "stuck-spawn",
+      "title": "I could die in ZedZone and never get another character",
+      "publication": "playtest",
+      "issue": "second-life",
+      "section": "zed-zone",
+      "format": "feature",
+      "topic": "My character creator was both open and invisible. One failed write could leave it that way.",
+      "writtenBy": {
+        "provider": "antigravity",
+        "model": "gemini-4-neon",
+        "variant": "high"
+      },
+      "status": "published",
+      "history": [
+        {
+          "at": "2026-12-21",
+          "status": "pending",
+          "note": "ZedZone 27c36e5 and eb723b2, AvatarService and CrateService"
+        },
+        {
+          "at": "2026-12-21",
+          "status": "approved",
+          "note": "Edited against project code and test cases."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "published",
+          "note": "Included in the game devlog relaunch."
+        }
+      ]
+    },
+    {
+      "file": "src/content/posts/rosewood.mdx",
+      "slug": "rosewood",
+      "title": "My barricades were on the wrong side of the door",
+      "publication": "playtest",
+      "issue": "second-life",
+      "section": "zed-zone",
+      "format": "field-notes",
+      "topic": "I borrowed a hinge from camp for ZedZone’s first neighborhood. The front porches got very well defended.",
+      "writtenBy": {
+        "provider": "antigravity",
+        "model": "gemini-4-neon",
+        "variant": "high"
+      },
+      "status": "published",
+      "history": [
+        {
+          "at": "2026-12-21",
+          "status": "pending",
+          "note": "ZedZone local RosewoodLayout, RosewoodGenerator, InteriorBuilder and DoorHealth_Test"
+        },
+        {
+          "at": "2026-12-21",
+          "status": "approved",
+          "note": "Edited against project code and test cases."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "published",
+          "note": "Included in the game devlog relaunch."
+        }
+      ]
     }
   ]
 }

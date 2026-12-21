@@ -1,0 +1,17 @@
+{
+  "publication": "berniescape",
+  "slug": "ghost-ship",
+  "title": "Ghosts Ahoy",
+  "volume": 1,
+  "number": 1,
+  "date": "2026-12-21",
+  "visibility": "public",
+  "status": "locked",
+  "editorNote": "My quest helper could point straight at the goal and still leave you stranded outside Port Phasmatys. I worked backwards from the gate to the bucket in your inventory.",
+  "coverDek": "Getting into Port Phasmatys",
+  "coverLines": [
+    "Slime, bones and a toll",
+    "Closing Rune-Draw on Robin"
+  ],
+  "price": "Free"
+}

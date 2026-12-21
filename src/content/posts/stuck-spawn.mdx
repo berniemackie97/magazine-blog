@@ -1,0 +1,59 @@
+---
+publication: playtest
+issue: second-life
+section: zed-zone
+format: feature
+difficulty: all
+publishedAt: "2026-12-21"
+headline: "I could die in ZedZone and never get another character"
+dek: "My character creator was both open and invisible. One failed write could leave it that way."
+summary: "How crowded Player attributes caused spawn and death softlocks in ZedZone, what cutting perk attributes and adding pcall fixed, and why silent failures remain."
+tags:
+  - state-management
+  - roblox
+  - bugs
+draft: false
+order: 1
+coverPriority: 10
+---
+
+There are two ways into my Roblox survival game, ZedZone. If your survivor is alive I load them back in. If they’re dead you get the character creator and another shot.
+
+I managed to make a third one. No survivor, no character creator, nothing to click.
+
+## Open and invisible
+
+On join, `AvatarService.joined` sets `ZedZoneCreatorOpen = true` and `ZedZoneCreatorLoading = true`. On the client, `CharacterCreator` computes `open = creatorOpen and not player:GetAttribute("ZedZoneCreatorLoading")`. As long as `ZedZoneCreatorLoading` stays `true`, the creator stays invisible.
+
+I set both flags deliberately. Nobody wants to see the creator flash up every time they log in while I check their save. The problem was how much work I’d put between hiding it and making it visible again.
+
+A lot of systems were writing attributes onto the same player. I was even copying all 16 numeric perk stats there. Once the player ran out of room, an attribute write could throw before my error handler got involved.
+
+1. `spawnLife` sets `state.Busy = true` and enters the perk attribute loop.
+2. One `player:SetAttribute("ZedZone" .. key, value)` throws on the saturated `Player` instance.
+3. Execution jumps straight out of `spawnLife`, skipping `LoadCharacterWithHumanoidDescriptionAsync`, skipping `state.Busy = false`, and leaving `ZedZoneCreatorLoading = true`.
+4. `SubmitAvatar` now rejects every retry because `state.Busy` is latched, and the creator stays hidden.
+
+Death had the same fracture. Inside `humanoid.Died`, `AvatarService` cleared `ZedZoneLifeId`, incremented `ZedZoneDeathCount`, and set `ZedZoneCreatorOpen = true` without guards. `CrateService` also wrote `ZedZoneSecondChancePending` and `ZedZoneRevived` unguarded. An error halfway through either handler could leave a dead player with `ZedZoneCreatorOpen` still `false` or stuck waiting out the Second Chance loop.
+
+## What I took off the player
+
+I already had a message carrying body state to the client. I stopped publishing the same bulk updates as attributes, skipped unchanged values and cut the perk data I copied down to occupation, carry weight and loot luck.
+
+Then I moved the risky work inside the protected call and guarded individual writes during spawn and death. On resume I try to clear the loading flag before I even look at whether spawning succeeded.
+
+```luau
+local callOk, spawned = pcall(spawnLife, player, state, record.Appearance, record.Perks, record.LifeId)
+if player.Parent then pcall(function() player:SetAttribute("ZedZoneCreatorLoading", false) end) end
+if callOk and spawned then
+	return
+end
+```
+
+## The part I still don’t trust
+
+Catching an error lets the next line run. It doesn’t make the write stick. If the write that fails is the one that clears the loading flag, I can still end up staring at an empty screen.
+
+And I need to check the other end of the perk change. I still have survival code looking for a noise multiplier on the player and falling back to one. Pick a quiet survivor and that fallback could make them just as loud as everyone else.
+
+The test I want is to fill the player’s attributes, kill a survivor, let the revive window expire and make a new character. Then do it again with a revive. I haven’t verified that sequence in Studio yet.

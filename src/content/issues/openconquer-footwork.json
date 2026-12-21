@@ -1,0 +1,17 @@
+{
+  "publication": "openconquer",
+  "slug": "footwork",
+  "title": "Footwork",
+  "volume": 1,
+  "number": 1,
+  "date": "2026-12-21",
+  "visibility": "public",
+  "status": "locked",
+  "editorNote": "I could get another character across the map and still see their feet pop when they stopped. I had to figure out which frame they should be on when they stood still.",
+  "coverDek": "Watching another player walk",
+  "coverLines": [
+    "Two steps in the queue",
+    "Back to frame zero"
+  ],
+  "price": "Free"
+}

@@ -17,6 +17,7 @@ const { issue, publication, posts } = item;
 
 const model: CoverModel = {
   publicationName: publication.name,
+  issue: issue.slug,
   tags: [...posts].sort(byRunningOrder)[0]?.tags ?? [],
   title: issue.title,
   dek: issue.coverDek,

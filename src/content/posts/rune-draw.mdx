@@ -1,0 +1,47 @@
+---
+publication: berniescape
+issue: ghost-ship
+section: tools
+format: field-notes
+difficulty: all
+publishedAt: "2026-12-21"
+headline: "I had to beat Robin and then close the window"
+dek: "In BernieScape, clicking the X and walking away from Rune-Draw took two different paths. Only one finished the game."
+summary: "Wiring Rune-Draw's close button into the standard modal lifecycle, stopping dialogue fallthrough, and fixing interrupted bow-signing saves."
+tags:
+  - interfaces
+  - dialogue
+  - quests
+draft: false
+order: 2
+coverPriority: 5
+---
+
+You sit in the Port Phasmatys pub during Ghosts Ahoy, beat Robin at Rune-Draw, and click the X button in the corner of the board to get back to his dialogue. Nothing happens. The board stays glued to your screen until you click the floor to walk away. Even after four wins, talking to Robin again could drop you into a replay prompt or leave your signed oak longbow out of sync with your quest progress.
+
+The close bug came from a mismatched event. I’d hooked up Draw, Hold and the event that fires when the game closes. Walking away fired that event. The X sent a button click that nobody was listening for.
+
+I bound the close button to call the standard modal removal path.
+
+```js
+function closeButton({ player }) {
+  if (!games.has(player)) return;
+  player.getPacketSender().sendInterfaceRemoval();
+}
+```
+
+That funnels X through `interface:closed`, which deletes the active game, forfeits an unfinished round as a loss, and triggers Robin's reply once. If you close while Robin is thinking, his queued draw task checks `games.get(player) !== game || game.over` and drops itself.
+
+Robin's dialogue had two more bugs. First, the imported transcript kept descriptive win and loss follow-ups right underneath `"Yes, I'll give you a game."`, letting the board-open option fall through into them. Second, signing the bow swapped the oak longbow for the signed bow immediately, then waited for Continue on the item box to save the signed state. Those two changes now happen together.
+
+```js
+swapInSlot(e.player, ids.OAK_LONGBOW, ids.SIGNED_BOW);
+State.set(e.player, State.VARBIT.BOW, 7);
+e.box = { items: [ids.SIGNED_BOW] };
+```
+
+Dismissing that box early left you holding a signed bow while the quest still thought Robin owed a signature. I moved the state write into the item swap, added login and talk-to reconciliation for players already holding a signed bow, extracted Robin's win/outcome helpers, and stripped everything after opening the board under every replay choice.
+
+My favorite test closes the board while Robin’s still thinking. You forfeit the unfinished game, get one reply and leave. When his scheduled turn comes around, it has to do absolutely nothing.
+
+The other one plays four wins with losses in between. Robin still owes you that signature.

@@ -14,7 +14,7 @@ import { urls } from "../lib/urls";
 const [fresh, shelves, latest] = await Promise.all([
   getFreshShelf(6),
   getPublicationShelves({ featuredOnly: true }),
-  getPostListings({ limit: 5 }),
+  getPostListings({ limit: 6 }),
 ]);
 const featured = new Set(fresh.map(({ issue }) => issue.key));
 const remaining = shelves
@@ -48,7 +48,7 @@ const remaining = shelves
     {
       latest.length > 0 && (
         <div class="daily">
-          <Newsprint id="daily" title="The Rack Daily" subtitle="Latest articles · every issue, every publication">
+          <Newsprint id="daily" title="The Rack Daily" subtitle="Latest stories">
             <ArticleList listings={latest} />
             <a class="more" href={urls.archive()}>Read the full archive →</a>
           </Newsprint>

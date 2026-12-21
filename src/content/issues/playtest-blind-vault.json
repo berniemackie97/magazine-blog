@@ -1,0 +1,17 @@
+{
+  "publication": "playtest",
+  "slug": "blind-vault",
+  "title": "Blind Bid",
+  "volume": 1,
+  "number": 2,
+  "date": "2026-12-21",
+  "visibility": "public",
+  "status": "locked",
+  "editorNote": "In BunkerAuction I want you guessing what’s inside the vault. I found a giveaway in the opening effects and a problem with insurance at the repair bench.",
+  "coverDek": "Building BunkerAuction",
+  "coverLines": [
+    "The trap I gave away",
+    "Insure it before it breaks"
+  ],
+  "price": "Free"
+}

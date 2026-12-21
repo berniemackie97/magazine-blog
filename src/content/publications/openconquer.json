@@ -1,0 +1,37 @@
+{
+  "name": "OpenConquer",
+  "description": "I’m rebuilding the Conquer Online 5517 client and server in C#. This is where I put the two clients side by side and work out why mine looks wrong.",
+  "kicker": "My 5517 rebuild",
+  "accent": "#73e7f1",
+  "paperAccent": "#155d75",
+  "featured": true,
+  "sections": [
+    {
+      "id": "jumps",
+      "label": "Jump timing"
+    },
+    {
+      "id": "rendering",
+      "label": "Animation"
+    }
+  ],
+  "cover": {
+    "template": "tech-mono",
+    "paper": "#0c1730",
+    "ink": "#fff5de",
+    "accent": "#73e7f1",
+    "spine": "#ff9566"
+  },
+  "theme": {
+    "scheme": "dark",
+    "background": "#0c1730",
+    "surface": "#142344",
+    "text": "#f4f5ff",
+    "textMuted": "#b4bfd8",
+    "accent": "#73e7f1",
+    "accentAlt": "#ffae80",
+    "border": "#435473",
+    "headingFont": "display",
+    "bodyFont": "body"
+  }
+}

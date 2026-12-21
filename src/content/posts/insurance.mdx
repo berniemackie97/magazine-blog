@@ -1,0 +1,44 @@
+---
+publication: playtest
+issue: blind-vault
+section: bunker-auction
+format: field-notes
+difficulty: all
+publishedAt: "2026-12-21"
+headline: "I sold insurance after the accident"
+dek: "The only relics my game would insure were the ones that had already survived the repair bench."
+summary: "Why insurance in BunkerAuction had to be purchasable before a bench refurb, how I made the payout one-use, and what still needs work on the bench UI."
+tags:
+  - economy
+  - game-design
+  - bugs
+draft: false
+order: 2
+coverPriority: 5
+---
+
+“Restore the relic at your bench before insuring it.”
+
+That was an actual message I put in BunkerAuction. The thing you were insuring against was restoring the relic at your bench.
+
+On the starter machine, a glorified hose and bucket, the base chance of a catastrophe is 18%. A bad roll takes 35% off the relic’s value and hits its condition for 30 points. Once you’ve made it through appraisal, you can’t roll again on that item. I’d managed to put the insurance desk on the wrong side of the only dangerous thing in the building.
+
+## I already had a price
+
+The item has a value the moment I create it, even while its identity is a mystery to the player. That gave me a price to work with. I charge 8%, with a minimum of $50 and a ceiling of $5,000 in game cash.
+
+I added an INSURE button to the refurb panel and let players buy coverage as soon as the crate is open at intake. The server still rolls the result. If it comes up bad, a catastrophe shield gets first dibs. If there’s no shield, I check the policy.
+
+```luau
+elseif MonetizationService.IsInsured(player, sess.Uid) then
+	outcome = "Success"
+	MonetizationService.ConsumeInsurance(player, sess.Uid)
+	Remotes.ToastMessage:FireClient(player, "INSURANCE PAYOUT — your insurer covered the catastrophe!", GOOD_COLOR)
+end
+```
+
+On a $10,000 relic, the policy costs $800. A catastrophe would leave the item worth $6,500. With coverage you keep the $10,000 item and lose the policy. I clear it in two places, on the saved item and in the current session, so neither can bring it back.
+
+The pricing tests cover both ends of that scale. The check I still want is to buy the policy, force a catastrophe and rejoin. I should have the restored relic, be out the premium and the bench fee, and have no insurance left on that item.
+
+And before anybody spends that $800, I owe them a price on the button.

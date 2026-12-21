@@ -1,0 +1,65 @@
+---
+publication: playtest
+issue: blind-vault
+section: bunker-auction
+format: feature
+difficulty: all
+publishedAt: "2026-12-21"
+headline: "My blind auction gave away the trap"
+dek: "I limited the X-ray to one crate, then gave every bidder an extra clue for free in the code that makes the vault sparkle."
+summary: "How a shared VaultCue payload in BunkerAuction leaked trap presence during the blind phase, the guard I added, and the gaps still sitting in the current watcher."
+tags:
+  - auctions
+  - networking
+  - bugs
+draft: false
+order: 1
+coverPriority: 10
+---
+
+I went to some trouble to make the X-ray in BunkerAuction a little disappointing.
+
+It costs a charge. You get to see the name and rarity of one random item in a sealed vault. Maybe you found the best thing in there. Maybe you found the only piece of junk. You still have to decide whether to raise your bid.
+
+Meanwhile the code that made the vault sparkle was telling every bidder whether it was booby-trapped.
+
+## What I meant to give away
+
+BunkerAuction is my Roblox take on storage auctions. Win a lot and you get to haul the crates back to your hangar and [try to restore what’s inside](/posts/insurance). A trap can scorch the cheapest crate. Knowing about it changes what I’d be willing to pay.
+
+The vault landing on stage is supposed to give you a couple of hints. The trim tells you the tier. A short glow gives you a read on rarity. I send the position and colors to everyone so their clients can draw the same effect.
+
+The same function also sends the warning after the shutter opens. Rather conveniently, I’d made one table of information for all the effects. Rather less conveniently, I’d put the answer to the trap question in that table.
+
+The spark effect never read that field. I could watch a hundred auctions from the rail and see the right thing every time.
+
+## Moving one field
+
+Here’s the version after the fix. The important line is the one just below the table.
+
+```luau
+local function fireVaultCue(cueId: string, pos: Vector3, vault: GeneratedVault)
+	local payload: { [string]: any } = {
+		CueId = cueId,
+		Position = pos,
+		TierId = vault.Tier.Id,
+		ShellArchetype = vault.ShellArchetype,
+		Rarity = vault.BestRarity,
+		AccentColor = vault.Tier.AccentColor,
+	}
+	if cueId == "Vault_TrapTelegraph" then
+		payload.HasTrap = vault.HasTrap
+	end
+	pcall(function()
+		Remotes.VaultCue:FireAllClients(payload)
+	end)
+end
+```
+
+The spawn effect gets no trap field at all. Neither does the door opening. Only the warning after the reveal gets it. The X-ray can keep doing its deliberately mediocre job.
+
+## Two kinds of doors
+
+There’s another wrinkle in the build I’m working on. The older vault watches the height of a rolling shutter. When it opens far enough, the effects code sends the door cue and, if needed, the trap warning. My newer Blender lots signal that the door opened a different way. That branch sends the door cue and stops there.
+
+There’s a separate gameplay warning, so I can’t conclude from that alone that the player hears nothing. I need to put a trapped lot of each kind on the stage and compare what’s visible before the bid, then what flashes and sounds after the hammer falls. I’ve checked the message change in code. I haven’t verified both reveals in Studio.

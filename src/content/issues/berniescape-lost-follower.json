@@ -1,0 +1,17 @@
+{
+  "publication": "berniescape",
+  "slug": "lost-follower",
+  "title": "Lost Follower",
+  "volume": 1,
+  "number": 2,
+  "date": "2026-12-21",
+  "visibility": "public",
+  "status": "locked",
+  "editorNote": "Zanik was following me around Lumbridge, but I couldn’t talk to her. Fixing that got me into the pet code. Picking her up later got me into the bank code.",
+  "coverDek": "Death to the Dorgeshuun",
+  "coverLines": [
+    "Where did Talk-to go?",
+    "A bank bug at the crime scene"
+  ],
+  "price": "Free"
+}

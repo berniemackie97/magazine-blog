@@ -3,11 +3,12 @@ import type { Publication } from "../../lib/content/types";
 
 interface Props {
   template: Publication["cover"]["template"];
+  issue?: string;
   tags?: string[];
   edition?: number;
 }
 
-const { template, tags = [], edition = 1 } = Astro.props;
+const { template, issue, tags = [], edition = 1 } = Astro.props;
 const tech = template === "tech-mono";
 const host = tags.includes("gamedev");
 const desktop = tags.includes("desktop") || tags.includes("release-engineering");
@@ -17,7 +18,70 @@ const trees = [26, 51, 34, 63, 30, 42, 24, 18, 27, 12, 10, 14, 23, 18, 31, 38, 2
 ---
 
 <svg viewBox="0 0 320 158" aria-hidden="true" fill="none" class="print" data-ink={host ? "coral" : desktop || press ? "gold" : undefined}>
-  {tech ? (
+  {issue === "hang-time" ? (
+    <g stroke="var(--spot)" stroke-width="3">
+      {[0,1,2,3,4].map(i => (
+        <path transform={`translate(${34+63*i} 130)`} d="M-31 0 0-16 31 0 0 16Z" opacity=".6"/>
+      ))}
+      <path d="M34 130Q160-102 286 130" stroke="var(--second)" stroke-dasharray="7 5"/>
+      {[0,28,41,28,0].map((h,i) => (
+        <g transform={`translate(${34+63*i} ${130-h*2.8})`}>
+          <path d={`M0 0v${h*2.8}`} opacity=".5" stroke-dasharray="2 5"/>
+          <circle r="9" fill={i===2?"var(--second)":"var(--stock)"}/>
+        </g>
+      ))}
+    </g>
+  ) : issue === "footwork" ? (
+    <g stroke="var(--spot)" stroke-width="2.5">
+      {Array.from({length: 5}, (_, i) => (
+        <g transform={`translate(${43+i*58} ${122-i*22}) rotate(52) scale(${i%2?-1:1} 1)`}>
+          <path d="M-15 8C-16-1-25-30-6-33S17-10 14 6Z" fill="var(--spot)"/>
+          <path d="M-14 16h25v8q0 16-22 8Z" fill="var(--second)"/>
+          <path d="M-13-14h27M-13-6h27" stroke="var(--stock)" stroke-width="4"/>
+        </g>
+      ))}
+      <path d="M15 65 186 2M141 156l170-64" stroke-dasharray="6 6"/>
+    </g>
+  ) : issue === "lost-follower" ? (
+    <g stroke="var(--second)" stroke-width="6" stroke-linejoin="round">
+      <path d="M11 123h106l23-25M222 92l32-31h55" stroke-dasharray="9 7" stroke="var(--spot)"/>
+      {[36,273].map(x=>(
+        <g transform={`translate(${x} ${x===36?64:102})`}>
+          <circle cy="-18" r="17" fill="#f3a648"/>
+          <path d="M-29 33q0-35 29-35t29 35Z" fill="var(--spot)"/>
+        </g>
+      ))}
+      <path d="M98 11h122v82h-34l-38 36 5-36H98Z" fill="var(--stock)"/>
+      <path d="M139 41q0-18 20-18t20 14q0 10-19 17v9m0 8v9" stroke-width="10"/>
+    </g>
+  ) : issue === "ghost-ship" ? (
+    <g stroke="var(--second)" stroke-width="5" stroke-linejoin="round">
+      <path d="M15 132q15-12 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0t23 0" stroke="var(--spot)"/>
+      <path d="M40 126V63L55 42V19Q90-2 125 19v23l15 21v63" fill="var(--stock)"/>
+      <path d="M39 81h102v44H39Z" fill="#80c590"/>
+      <path d="M54 27h72M71 91v23m19-23v23m19-23v23"/>
+      <path d="M178 116V61q0-48 48-48t48 48v55l-24-17-24 17-24-17Z" fill="var(--spot)"/>
+      <path d="M207 43v21m31-21v21" stroke="var(--stock)" stroke-width="10"/>
+    </g>
+  ) : issue === "blind-vault" ? (
+    <g stroke="var(--second)" stroke-width="5" stroke-linejoin="round">
+      <path d="m75 39 93-30 79 29-90 32Z" fill="#ffc064"/>
+      <path d="M75 39v78l82 34V70Z" fill="#ee983a"/>
+      <path d="M157 70v81l90-34V38Z" fill="var(--spot)"/>
+      <path d="m113 54 94-31m-128 30 74 81m-72-30 70-22" stroke-width="7"/>
+      <path d="M184 89q0-13 14-16 13-2 12 9-1 7-11 14v9m0 8v6" stroke="var(--stock)" stroke-width="7"/>
+      {[0,1,2,3].map(n => <ellipse cx="58" cy={141-10*n} rx="32" ry="10" fill="#ffc064"/>)}
+      <path d="m260 54 28-23m-18 39 34-4m-42 22 28 13"/>
+    </g>
+  ) : issue === "second-life" ? (
+    <g stroke="var(--second)" stroke-width="6" stroke-linejoin="round">
+      <path d="M49 141V68L146 9l98 59v73Z" fill="var(--stock)"/>
+      <path d="M26 79 146 7l119 72M13 142h294" stroke-width="10"/>
+      <path d="M124 140V79h42v61M68 80h32v32H68Z" fill="var(--spot)"/>
+      <circle cx="231" cy="97" r="49" fill="var(--spot)"/>
+      <path d="M255 81a28 28 0 1 1-30-13l15 4-14-16m14 16-20 8" stroke="white" stroke-width="8"/>
+    </g>
+  ) : tech ? (
     <>
       <g stroke="var(--spot)" stroke-width="2">
         <path d="M16 30h14m-7-7v14m244 8h14m-7-7v14M65 12h8m-4-4v8m174 80h14m-7-7v14"/>

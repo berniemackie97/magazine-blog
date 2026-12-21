@@ -21,7 +21,7 @@ const publicationOptions = publications.map((p) => ({ value: p.id, label: p.name
 
 <BaseLayout title="Archive" description="Every article on The Rack, filterable by publication, format and tag.">
   <Container>
-    <PageHero title="Back" highlight="issues." lede="Every article ever filed. Filter the stack down to what you need." />
+    <PageHero title="All" highlight="stories." lede="Find a story by magazine, format or subject." />
     <Newsprint title="The Rack Daily" subtitle={`Archive edition · ${listings.length} articles`}>
       <ArchiveFilters target="archive-list" publications={publicationOptions} formats={formats} tags={tags} />
       <ArticleList id="archive-list" listings={listings} />

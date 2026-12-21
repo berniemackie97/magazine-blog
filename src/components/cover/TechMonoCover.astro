@@ -16,11 +16,11 @@ const longestWord = Math.max(...model.title.split(/\s+/).map((w) => w.length), 1
 <div class="tech">
   <div class="top">
     <span class="masthead">{model.publicationName.toUpperCase()}</span>
-    {model.locked && <span class="status">LOCKED</span>}
+    {model.locked && <span class="status">NO. {model.number}</span>}
   </div>
   <span class="title" style={`--longest:${longestWord}`}>{model.title.toUpperCase()}</span>
   {model.dek && <span class="dek">{model.dek}</span>}
-  <div class="art"><PrintArt template="tech-mono" edition={model.number} /></div>
+  <div class="art"><PrintArt issue={model.issue} template="tech-mono" edition={model.number} /></div>
   <div class="bottom">
     {
       model.lines.length > 0 && (
@@ -83,8 +83,8 @@ const longestWord = Math.max(...model.title.split(/\s+/).map((w) => w.length), 1
   .title {
     margin-top: 4cqi;
     font-family: var(--font-display);
-    /* Archivo Black caps run ~0.78em wide; 82cqi is the usable line length. */
-    font-size: min(18cqi, calc(82cqi / (var(--longest) * 0.78)));
+    /* Archivo Black caps run ~0.81em wide; 82cqi is the usable line length. */
+    font-size: min(18cqi, calc(82cqi / (var(--longest) * 0.81)));
     line-height: 0.95;
     color: var(--cover-ink);
   }

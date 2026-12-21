@@ -1,0 +1,61 @@
+---
+publication: berniescape
+issue: ghost-ship
+section: tools
+format: feature
+difficulty: all
+publishedAt: "2026-12-21"
+headline: "My quest guide sent you to a gate you couldn’t pay for"
+dek: "Getting Ghosts Ahoy working in BernieScape took me from a charter ship to a half-full bone grinder."
+summary: "Building a native Ghosts Ahoy guide reconciler for Port Sarim charters, the Ectofuntus token loop, Dragontooth Island fares, and Robin's Rune-Draw board."
+tags:
+  - quest-helper
+  - ectofuntus
+  - quests
+draft: false
+order: 1
+coverPriority: 10
+---
+
+My quest helper had a very confident instruction for a player with no ecto-tokens. Enter Port Phasmatys.
+
+There’s a toll.
+
+I use an imported route for Ghosts Ahoy in BernieScape. I want to keep the parts that already work, especially the puzzle overlays. What’s missing is the bit where I look in your backpack and decide whether sending you to the next marker would waste your time.
+
+## The two boats
+
+If you’re near Lumbridge with 1,300 coins and no tokens, I can send you to the charter crew at Port Sarim. You sail right past the toll and get off in town. Problem solved for about five minutes.
+
+Later in the quest you need a second boat. The Ghost captain charges 25 ecto-tokens to take you to Dragontooth Island. Wear a Ring of Charos (a) and that drops to ten. Having enough coins for the first trip tells me nothing about whether you can make the second one.
+
+So I split the fare from the amount I suggest gathering at the start.
+
+```js
+const fare = count(ring, "equipment") ? 10 : 25;
+const tokenGoal = stage === 0 ? fare + 10 : stage === 2 ? 2 : 0;
+```
+
+That extra ten is a cushion for the route. I don’t want the helper telling anyone the gate costs 35 tokens when the actual toll is two.
+
+## Where did you leave the bones?
+
+Here’s the route I had to break into smaller steps for someone earning their own tokens.
+
+```text
+missing supplies -> bank, general store, or goblins
+empty buckets    -> trapdoor -> basement stairs -> pool of slime
+slime + bones    -> temple stairs -> load hopper -> wind grinder -> empty bin
+meal + slime     -> worship Ectofuntus (5 tokens each) -> claim from Ghost disciple
+enough tokens    -> Pay-toll(2-Ecto) at energy barrier -> hand back to upstream guide
+```
+
+The interesting case is opening the guide halfway through. If the hopper already contains your bones, it should tell you to wind the grinder. If the ground meal is in the bin, empty it. If the disciple owes you tokens, collect them before heading back down to the slime pool.
+
+I put one especially petty check in the tests. Give the player five tokens and put 40 in the bank. With a target of 35 the instruction should say **withdraw 30**. It’s a small detail, but it proves the helper actually looked in both places.
+
+## Getting out of the way
+
+Once you’re inside, my code can hand the route back to the imported guide. When you sit down to [play Rune-Draw with Robin](/posts/rune-draw), I clear the marker pointing across the pub at the guy you’re already playing.
+
+One part I’m still wary of is how I recognize the island trip. I look for phrases like `rowing boat` in the imported instructions alongside the quest state. Someone could rewrite that sentence and break the trip without moving a single boat.

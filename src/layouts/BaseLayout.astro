@@ -65,6 +65,8 @@ const scheme = publication?.theme.scheme ?? "light";
     <meta property="og:url" content={canonical} />
     <meta name="twitter:card" content="summary" />
     <slot name="head" />
+    {/* Public pages only: cross-document transitions crash Chromium inside the Studio preview iframe. */}
+    {!preview && <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>}
   </head>
   <body>
     <a class="skip-link" href="#content">Skip to content</a>

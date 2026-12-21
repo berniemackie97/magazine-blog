@@ -84,10 +84,8 @@ a {
   color: var(--ink);
 }
 
-/* Keep full document navigation, history and scroll restoration native. */
+/* Keep full document navigation, history and scroll restoration native. BaseLayout opts public pages in. */
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-
   ::view-transition-group(*) {
     animation-duration: 410ms;
     animation-timing-function: var(--ease-lift);

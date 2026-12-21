@@ -60,7 +60,7 @@ test("phone contents work from the keyboard with reduced motion", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/posts/signal-hunt");
+  await page.goto("/posts/jump-arc");
   const toc = page.getByRole("navigation", { name: "In this article" });
   const summary = toc.locator("summary");
   await summary.press("Enter");
@@ -77,7 +77,7 @@ test("reading progress follows the document on supported browsers", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/posts/signal-hunt");
+  await page.goto("/posts/jump-arc");
   test.skip(
     !(await page.evaluate(() => CSS.supports("animation-timeline: scroll()"))),
   );

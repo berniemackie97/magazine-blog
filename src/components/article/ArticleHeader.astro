@@ -35,7 +35,7 @@ const difficulty = post.difficulty === "all" ? "All levels" : post.difficulty;
     </p>
   </div>
   <div class="plate" data-template={publication.cover.template} aria-hidden="true">
-    <PrintArt template={publication.cover.template} tags={post.tags} edition={issue?.number} />
+    <PrintArt issue={issue?.slug} template={publication.cover.template} tags={post.tags} edition={issue?.number} />
     <span class="mono-label">{issue ? "P. " + String(page).padStart(2, "0") : publication.name}</span>
   </div>
 </header>

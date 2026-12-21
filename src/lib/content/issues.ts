@@ -15,7 +15,13 @@ export async function getIssues(): Promise<Issue[]> {
   );
   const issues = entries
     .map(toIssue)
-    .sort((a, b) => compareIsoDatesDesc(a.date, b.date));
+    .sort(
+      (a, b) =>
+        compareIsoDatesDesc(a.date, b.date) ||
+        b.volume - a.volume ||
+        b.number - a.number ||
+        a.key.localeCompare(b.key),
+    );
   assertUniqueSlugs(issues);
   return issues;
 }

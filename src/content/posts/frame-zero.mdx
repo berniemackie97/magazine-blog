@@ -1,0 +1,48 @@
+---
+publication: openconquer
+issue: footwork
+section: rendering
+format: field-notes
+difficulty: all
+publishedAt: "2026-12-21"
+headline: "I fixed walking. Then I watched the feet stop."
+dek: "Two characters with the same outfit shared an animation clock. The second one could stop halfway through a pose."
+summary: "How two small animation bugs caused remote characters in my Conquer Online client to lag half a frame and pop their feet when stopping."
+tags:
+  - animation
+  - rendering
+  - bugs
+draft: false
+order: 2
+coverPriority: 5
+---
+
+The last frame of a walk looked fine. The first frame of standing still was anybody’s guess.
+
+I checked `ActionTransition.ini` in the clean 5517 client. Empty. I could’ve tried blending the poses in OpenConquer, but the original game was getting away with a straight cut. So I checked which two frames I was cutting between.
+
+Two shortcuts caused the jitter. First, `WorldRolePlayback` checked step completion on the rounded frame `(elapsed + interval / 2) / interval`, so a `25` ms walk flipped to frame `1` at `13` ms, while `TryGetFrame` still floor-divided `elapsed / interval` and held frame `0` until `24` ms. Second, when a peer stopped (`Action == 0`), `WorldRemoteRolePresentation` fell back to a shared per-appearance wall clock, dropping the character onto a random standby frame every time.
+
+## Rounded frames and per-role standby
+
+I stripped the floor division out of `TryGetFrame` so it hands back the already-computed, rounded, capped `_frame`. Then I moved standby timing into `WorldRolePlayback.AdvanceStandby`, giving each role its own clock on a 66 millisecond interval.
+
+```csharp
+if (!_standbyActive || _standbyFrame >= _standbyFrameCount)
+{
+    _standbyActive = true;
+    _standbyStartedAt = now;
+    StandbyAction = !_hasCommand && _random(10) == 1
+        ? (ushort)(Standby + 1 + _random(3))
+        : Standby;
+    _standbyFrameCount = (uint)Math.Max(frameCount(StandbyAction), 1);
+    _standbyFrame = 0;
+    return;
+}
+```
+
+Whenever a step finishes, `_standbyActive` clears and action `100` starts cleanly at frame `0`. On a 20-frame clip started at `t = 1000`, `1032` ms stays on frame `0`, `1033` ms ticks to frame `1`, `2287` ms hits `(1287 + 33) / 66 = 20` and holds frame `19`, and the next tick (`2300` ms) restarts at frame `0`.
+
+That `_hasCommand` guard reproduces a weird original detail too. Peers that spawned and never received a movement command roll a 1-in-10 chance on each standby restart to play idle variant `101`, `102`, or `103`. As soon as a single walk or jump stages, `_hasCommand` turns true and the role sticks to plain action `100`.
+
+The nicest test for this one starts a character standing still, lets the animation get past frame zero, then makes them walk. The moment they stop I want frame zero again. If I ever go back to borrowing the outfit’s clock, that’s where I’ll catch it.

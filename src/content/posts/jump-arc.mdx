@@ -1,0 +1,64 @@
+---
+publication: openconquer
+issue: hang-time
+section: jumps
+format: feature
+difficulty: all
+publishedAt: "2026-12-21"
+headline: "I got the landing right and skipped the whole jump"
+dek: "In my Conquer Online client, other players blinked across the map. Getting them airborne took a second client and a hill."
+summary: "How I replaced snap-to-tile remote jumps in my Conquer Online client with queued action 130 playback, half-step rounding, and a terrain-aware jump arc."
+tags:
+  - movement
+  - interpolation
+  - rendering
+draft: false
+order: 1
+coverPriority: 10
+---
+
+I could’ve written a perfectly useless test for jumping in OpenConquer. Start another player on tile `(60, 108)`, tell them to jump to `(62, 110)`, check where they landed. Green on the first try.
+
+I’d accidentally built a teleporter.
+
+I’m rebuilding the Conquer Online 5517 client and server in C#. When the server told my client someone else had jumped, I called `MoveTo`. That dropped the steps they had queued and put them straight on the destination tile. Pretty obvious in a game where people jump all the way across town.
+
+The part I wanted to see was halfway between those two tiles. So I put a hill there.
+
+## Same jump, different street
+
+In my test map the two endpoints are 64 screen pixels apart. On flat ground, the original client’s calculation gives me a peak of 41 pixels. Divide 64 by three, drop the fraction and add 20. The interesting part is what goes into that calculation when there’s something in the way.
+
+I trace the tiles the jump crosses, skipping the one I took off from. I add the highest adjusted elevation along that line before dropping the fraction. That can include height contributed by scenery as well as the base map. The peak of the jump stays halfway along the route, even if the highest tile is somewhere else.
+
+<CaptionedFigure src="/images/jump-samples.svg" width={640} height={330} alt="Flat arc samples 0, 28, 41, 28, 0 pixels. Raising the center tile gives 0, 50, 71, 50, 0.">
+
+Five samples from my jump tests. Both versions pass the landing check.
+
+</CaptionedFigure>
+
+The actual path curves between those samples. I use a half-sine, with each side anchored to the height at that end. That matters on stairs, where the player lands higher than they started.
+
+## The ten-frame problem
+
+I put jumps in [the queue I use for walking](/posts/queued-steps). Now the character finishes the current step, faces the target and plays the jump animation.
+
+For this little hop I get 33 milliseconds per frame. A long jump in another test covers 16 tiles and takes 63 milliseconds per frame. So far so good, until I load a character with a ten-frame jump. At the same speed they’d be back on the pavement in half the time.
+
+Here’s the slightly odd bit of arithmetic I brought over from 5517.
+
+```csharp
+if (_frameCount < JumpFrameCap)
+{
+    interval = unchecked((uint)(int)Math.Ceiling(
+        interval * (JumpFrameCap - 0.5) / (_frameCount - 0.5)));
+}
+```
+
+That gives the ten-frame clip 68 milliseconds per frame. Nineteen frames get 35 each. The halves are there because playback rounds to the nearest frame. The character finishes the motion as soon as the rounded counter reaches the end.
+
+## Two clients on map 1010
+
+On November 20 I had the original 5517 client and OpenConquer connected to the same server. A Ctrl-click in the original finally showed up in mine as a character lifting off in the jump pose, landing on the target tile and standing there.
+
+That’s the view from the other player’s screen. Drawing my own character’s jump is separate work. And at anything other than 100% zoom, I’m still applying the terrain correction in a different place than the original client does. I want to try that same hill zoomed out.

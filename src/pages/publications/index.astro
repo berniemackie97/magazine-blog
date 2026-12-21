@@ -9,10 +9,10 @@ import { getPublicationShelves } from "../../lib/content/rack";
 const shelves = await getPublicationShelves({ featuredOnly: false });
 ---
 
-<BaseLayout title="Publications" description="Every publication on The Rack, each with its own beat and its own look.">
+<BaseLayout title="Publications" description="Bernie’s game devlog. Rebuilding Conquer Online 5517, scripting quests for BernieScape and making BunkerAuction and ZedZone on Roblox.">
   <Awning />
   <Container>
-    <PageHero title="Subscriptions" highlight="desk." lede="Each publication has its own beat and its own look. Pick one and read the whole run." />
+    <PageHero title="Pick a" highlight="magazine." lede="I keep a separate devlog for OpenConquer, BernieScape and my Roblox projects." />
     <div class="grid">
       {shelves.map((shelf) => <PublicationCard shelf={shelf} />)}
     </div>

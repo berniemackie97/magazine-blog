@@ -1,8 +1,8 @@
 export const site = {
   name: "The Rack",
-  tagline: "In progress, in print.",
+  tagline: "Bernie’s game devlog",
   description:
-    "Guides, writeups, and experiments, published as virtual magazines.",
+    "Bernie’s game devlog. Rebuilding Conquer Online 5517, scripting quests for BernieScape and making BunkerAuction and ZedZone on Roblox.",
   author: "Bernie",
   locale: "en-US",
   nav: [

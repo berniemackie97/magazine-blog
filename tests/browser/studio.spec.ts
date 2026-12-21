@@ -23,11 +23,17 @@ test("protects sections used by articles and saves unused section removal", asyn
   const workspace = await (await request.get("/api/studio/library")).json();
   const publication = workspace.entries.find(
     (entry: { collection: string; id: string }) =>
-      entry.collection === "publications" && entry.id === "field-guide",
+      entry.collection === "publications" && entry.id === "openconquer",
   );
   const article = workspace.entries.find(
-    (entry: { id: string }) => entry.id === "ridge-beacon",
+    (entry: { id: string }) => entry.id === "jump-arc",
   );
+  publication.data.sections = [
+    { id: "trail", label: "Trail" },
+    { id: "rendering", label: "Animation" },
+    { id: "tools", label: "Quest helper" },
+    { id: "jumps", label: "Jump timing" },
+  ];
   workspace.entries.push({
     ...article,
     id: "draft-section-reference",
@@ -41,7 +47,12 @@ test("protects sections used by articles and saves unused section removal", asyn
   workspace.entries.push({
     ...article,
     id: "other-publication-reference",
-    data: { ...article.data, publication: "red-ops", section: "lab" },
+    data: {
+      ...article.data,
+      publication: "berniescape",
+      section: "tools",
+      issue: "ghost-ship",
+    },
   });
   await page.route("**/api/studio/library", (route) =>
     route.fulfill({ json: workspace }),
@@ -57,7 +68,7 @@ test("protects sections used by articles and saves unused section removal", asyn
   await page.goto("/studio");
   await expect(page.locator("#connection")).toContainText("Local workspace");
   await page.locator('.studio-nav [data-view="publications"]').click();
-  await page.locator(".entry-card").filter({ hasText: "Field Guide" }).click();
+  await page.locator(".entry-card").filter({ hasText: "OpenConquer" }).click();
   const used = page.locator(".section-row").filter({
     has: page.getByRole("textbox", { name: "Section 4 id", exact: true }),
   });
@@ -82,8 +93,8 @@ test("protects sections used by articles and saves unused section removal", asyn
   await expect(page.locator("#save-status")).toHaveText("All changes saved");
   expect(savedSections?.map((section) => section.id)).toEqual([
     "trail",
-    "build",
-    "dispatch",
+    "rendering",
+    "jumps",
   ]);
 });
 test("writes, previews, edits, compares history, and deletes a draft", async ({
@@ -112,7 +123,7 @@ test("writes, previews, edits, compares history, and deletes a draft", async ({
       .getByRole("button", { name: "Create draft", exact: true })
       .click();
     await page.locator('[name="headline"]').fill("Browser acceptance story");
-    await page.locator('[name="issue"]').selectOption("trail-circuits");
+    await page.locator('[name="issue"]').selectOption("lost-follower");
     await page
       .locator("#article-body .cm-content")
       .fill(
@@ -145,7 +156,7 @@ test("writes, previews, edits, compares history, and deletes a draft", async ({
       page.getByRole("link", { name: "Open full page" }),
     ).toHaveAttribute("target", "_blank");
     const backToIssue = preview.getByRole("link", {
-      name: /back to Trail Circuits contents/,
+      name: /back to Lost Follower contents/,
     });
     await expect(backToIssue).toHaveAttribute("href", /studio\/preview/);
     await backToIssue.click();

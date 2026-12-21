@@ -1,0 +1,44 @@
+---
+publication: playtest
+issue: second-life
+section: zed-zone
+format: field-notes
+difficulty: all
+publishedAt: "2026-12-21"
+headline: "My barricades were on the wrong side of the door"
+dek: "I borrowed a hinge from camp for ZedZone’s first neighborhood. The front porches got very well defended."
+summary: "How I turned fake non-colliding front doors on Rosewood's occupied houses in ZedZone into inward-swinging siege doors without breaking ProceduralModel generation."
+tags:
+  - procedural-generation
+  - level-design
+  - gameplay
+draft: false
+order: 2
+coverPriority: 5
+---
+
+If you’re walking through Rosewood in ZedZone, look at the windows. I pull the green curtains shut when there’s somebody inside. One house gets planks across the windows too. That’s the one with four infected.
+
+At first, those closed doors were pure theater. `RosewoodGenerator` spawned `HouseDoorLeaf` with `CanCollide = false` so you walked straight through solid wood while the curtains blocked your view.
+
+## Which way is inside?
+
+Reusing my existing hinged door system from `InteriorBuilder` and `DoorHealth` hit two snags immediately.
+
+First, Rosewood houses are built mirrored compared to the original camp door math. The camp hinge assumed the interior sat at local `-Z` (`SwingSign = 1`, `FaceSign = -1`). In `RosewoodGenerator`, the front wall sits at `-d/2` and the rooms extend into `+Z`. Passing the old signs put the reinforcement planks on the front porch and swung the door outward into the yard.
+
+I flipped the two signs for Rosewood and ran into a much stranger problem. A door could have a knob, hinges and an E prompt, and still do nothing when you pressed E.
+
+## Building it twice
+
+My house generator finishes and takes the event connections it made along with it. That included the handler waiting for you to open the door. So when I build the house I now explicitly tell the door to leave the prompt disconnected.
+
+```luau
+ib.TagHouseDoor(leaf, "RosewoodHouse", {SwingSign = -1, FaceSign = 1, Connect = false})
+```
+
+That first pass builds the solid door, sets up the reinforcement boards on the inside and gives the door 120 health. A separate server task checks the generated neighborhood every three seconds and connects the prompts and hinge on any new door it finds.
+
+The door tests cover damage and reinforcement. What I still need to try in Studio is getting to a house the instant it appears. There’s a short window where the door can already keep me out, but the prompt might not be listening yet.
+
+I’d really like to find that out on the house with one infected.

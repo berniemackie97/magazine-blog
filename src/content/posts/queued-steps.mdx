@@ -1,0 +1,55 @@
+---
+publication: openconquer
+issue: footwork
+section: rendering
+format: feature
+difficulty: all
+publishedAt: "2026-12-21"
+headline: "My players walked like chess pieces"
+dek: "The legs moved. The character snapped a whole tile forward. I needed two different answers to “Where is this player?”"
+summary: "Why a step in my Conquer Online client finishes twelve milliseconds early and which foot goes first after a pause."
+tags:
+  - movement
+  - queueing
+  - rendering
+draft: false
+order: 1
+coverPriority: 10
+---
+
+I had walking animations playing in OpenConquer and it still looked like somebody was picking up a chess piece and setting it down one square over.
+
+The instant another player took a step, my Conquer Online client updated their map tile. I used that tile to decide whether they were close enough to see. I also used it to draw them. By the time the first frame of the walk played, they were already there.
+
+I kept the first part. I gave the renderer a separate position in pixels that can be halfway down the street.
+
+## A step that takes 488 milliseconds
+
+Each character has a queue and a cursor. The queue tells me where to go next. The cursor tells me where to put their feet right now.
+
+Take a 20-frame walk east (direction `6`) from tile `(60, 108)` to `(61, 108)` on a 100-tile-wide map. Projected endpoints are `(1664, 2704)` and `(1696, 2720)`, a `(+32, +16)` pixel delta over `500` ms. I start the test clock at 1,000 milliseconds.
+
+- At `1100` ms, the cursor is at `(1670, 2707)`.
+- At `1250` ms, halfway through, it sits at `(1680, 2712)`.
+- At `1487` ms, `(487 + 12) / 25` is `19`, so the peer is still sliding at `(1695, 2720)`.
+- One millisecond later at `1488` ms, `(488 + 12) / 25` hits `20` and snaps to `(1696, 2720)`.
+
+If a second step is waiting in `_pending`, it doesn't stage until the next tick (`1500` ms), starting smoothly from `(1696, 2720)`.
+
+That last millisecond is funny. The clip is nominally 500 milliseconds long, but the original client rounds the frame number. Add half a frame before doing the integer division and frame 20 starts at 488 milliseconds. I can finish a step while a stopwatch says there are still 12 milliseconds to go.
+
+## What if a second step arrives early?
+
+There’s a difference between having two steps waiting before I start and getting the second one while I’m halfway through the first.
+
+In the first case I can play them in order. In the second, 5517 finishes the active step as soon as the new command arrives. I copied that behavior. In my other test, the cursor is at `(1670, 2707)` when the second packet comes in. It goes straight to `(1696, 2720)`. The next tick starts the second stride there.
+
+So yes, I spent all that time getting rid of a snap and then deliberately put one back.
+
+I did give my queue a limit. If it grows past 64 pending steps I catch up immediately. I’d rather skip the walk than keep an ever-growing list for every character on the screen.
+
+## Which foot goes first?
+
+The walk has two stride animations, 110 and 111. If I forget the last stride when someone pauses, they can lead with the same foot every time they start again. I keep the last physical action around even while they’re standing still.
+
+That got me through the walk. [Stopping had a bug of its own.](/posts/frame-zero)

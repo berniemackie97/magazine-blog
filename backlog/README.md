@@ -38,6 +38,7 @@ times so a promoted draft needs no rewriting.
 | approved  | edited and good enough to publish                               |
 | rejected  | not usable; kept for the record                                 |
 | published | moved into `src/content/posts/` and live (or queued for a release) |
+| retired   | removed from the live collection, with its publication history preserved |
 
 ## Notes
 
