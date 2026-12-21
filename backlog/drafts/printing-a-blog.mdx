@@ -1,0 +1,49 @@
+---
+publication: field-guide
+section: trail
+format: column
+difficulty: intermediate
+publishedAt: "2026-12-21"
+headline: "The rack is a shelf, not a feed"
+dek: "A magazine metaphor buys a blog hierarchy and a sense of edition, but it can't fake freshness."
+summary: ""
+tags:
+  - astro
+  - design
+  - web
+draft: true
+order: 0
+coverPriority: 0
+---
+
+The home page loads three things at once: `getFreshShelf(6)`, `getPublicationShelves({ featuredOnly: true })`, and `getPostListings({ limit: 5 })`. Two of those build shelves of magazines. The third is a flat list of the five newest articles, rendered below the rack as The Rack Daily. I put that feed there on purpose. The rack is a shelf, not a feed, and the quickest way to see the limits of the metaphor is to notice that I kept a feed anyway.
+
+A publication has issues, an issue belongs to a publication, and posts belong to an issue. `buildRackItems` in `rack.ts` does the join once: it loads the publication map and all posts, groups posts under a `${publicationId}/${issueSlug}` key, and gives each issue its publication and its posts. A post with no `issueSlug` is skipped outright. That one line is the real cost of the model. You do not get to publish a free-floating note; it has to declare its issue or it vanishes from every shelf.
+
+Issues also carry a status. `locked` issues render as covers. `open` issues render as a wrapped placeholder with an IN PROGRESS stamp, linking to the live issue. The shelf splits the two lists and passes the open ones a caption of the issue title, falling back to "next issue, still at the printer" when nothing is open. That is the so-called sense of edition, and in code it is a status check plus a kraft-colored rectangle with a rotated label. It works because the status is structural, not because of the stamp.
+
+## What the shelf buys
+
+A feed has one axis: time. A rack has three: publication, issue, article. The home page maps one shelf per featured publication, uses the publication's kicker as a note, and links the shelf label to that publication's full run. You can browse sideways within a title, then step into a single issue. Every cover links to `urls.issue(publication.id, issue.slug)`, so the cover is a real deep link rather than a picture of one.
+
+The text carries the hierarchy too. `MagazineSlot` builds an `aria-label` of "publication: issue, issue label," so a screen reader hears the same structure that the tilt and drop shadow signal visually. The page hero reads "In progress, in print," and a pinned note says the devlog is printed one issue at a time. Those lines stop being decoration once the data model actually backs them. That is the part of the metaphor I would defend: it changes how I write. A post becomes an entry in an edition, and that forces decisions about grouping that a timestamp never would.
+
+## Where it fights the web
+
+Freshness is the worst lie. "Fresh off the press" calls `getFreshShelf(6)`, which filters issues to `locked` and slices the first six. There is no date comparison in there. The label means "the first six locked issues in whatever order `getIssues()` returns," which is a position in a list dressed up as recency. An issue is frozen by design, while a blog reader assumes the front page is current. The Rack Daily underneath is partly an apology for that gap.
+
+Deep links work at the issue level but get thin below it. A post is addressable through its issue via `issueSlug`, which is fine for a magazine and hostile to a devlog whose posts arrive one at a time from search results and get shared individually.
+
+Accessibility is in better shape. The cover's hover and focus states lift it 34px and rotate it back to level, with a 3px lemon outline on focus, and the shelf's lip, ledge, and shrink-wrap sheen are all `aria-hidden`. Reduced motion is handled in one place by zeroing `--dur-lift`. The weak spot is the shelf container: `overflow-x: auto`, `scrollbar-width: none`, and proximity scroll snapping. On a cover that is `clamp(160px, 42vw, 208px)` wide, hiding the scrollbar removes the only visible hint that more issues exist off-screen. Tap targets are at least `--tap`, 44px, which is the right call.
+
+The implementation keeps the conceit contained. `tokens.css` opens with the rule "Design tokens. Components read these; nothing else defines raw values." The shop colors, paper and ink, coral and lemon pops, the Archivo Black display face and Caveat hand face, the 44px tap target, and the 350ms lift all live there, and publication pages override the page theme inline. Change the shop palette and no component has to know. The cover is its own component as well: `MagazineSlot` renders `<Cover item={item} />` and supplies the accessible label around it. A cover is a template fed a `RackItem`, not a baked illustration, which is what turns "publications have covers" into a content rule.
+
+## What I would keep, cut, and change
+
+Keep the publication/issue/post hierarchy and the `locked` versus `open` status. That is the idea. It is also the part with a price: every article must be filed under an issue, and posts without one silently disappear from the shelves. I accept that trade for a devlog that wants editions.
+
+Cut nothing, but stop pretending the tilt is the design. The angle comes from `tiltFor` salted with `shelfKey`, so the same issue sits at a different angle on different shelves. That, the acrylic lip, and the sheen are costume. They are cheap and locked inside tokens and CSS, so I keep them, but I would not argue for them on merit.
+
+The change I actually want is to tell the truth about the fresh shelf. Either call it "Latest six issues" or make freshness real by comparing dates instead of taking a slice. And I would give posts with no `issueSlug` a fallback shelf, because the one place the metaphor eats content is the place nobody sees.
+
+The feed underneath is already doing the freshness job. I just haven't admitted it in the label.

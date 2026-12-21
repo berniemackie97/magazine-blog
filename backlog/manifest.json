@@ -1,0 +1,256 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-21",
+  "issues": [
+    {
+      "file": "src/content/issues/field-guide-ship-it-yourself.json",
+      "publication": "field-guide",
+      "slug": "ship-it-yourself",
+      "title": "Ship It Yourself",
+      "volume": 1,
+      "number": 2,
+      "date": "2026-12-14",
+      "visibility": "public",
+      "status": "locked",
+      "posts": [
+        "praxis-forking-the-workspace",
+        "newsroom-in-the-repo"
+      ]
+    },
+    {
+      "file": "src/content/issues/field-guide-wire-before-world.json",
+      "publication": "field-guide",
+      "slug": "wire-before-world",
+      "title": "Wire Before World",
+      "volume": 1,
+      "number": 3,
+      "date": "2026-12-21",
+      "visibility": "public",
+      "status": "locked",
+      "posts": [
+        "one-protocol-many-hosts"
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "file": "src/content/posts/newsroom-in-the-repo.mdx",
+      "slug": "newsroom-in-the-repo",
+      "title": "I added a tiny editor to a blog and built a CMS",
+      "publication": "field-guide",
+      "issue": "ship-it-yourself",
+      "section": "lab",
+      "format": "postmortem",
+      "topic": "How trying to add one browser edit screen to a static Astro MDX blog snowballed into 3,330 lines of AST policing, HMR fights, and cookie crypto.",
+      "writtenBy": {
+        "provider": "opencode",
+        "model": "deepseek-v4.1-flash-free",
+        "variant": "high"
+      },
+      "status": "published",
+      "history": [
+        {
+          "at": "2026-12-21",
+          "status": "pending",
+          "note": "Generated from a grounded brief."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "approved",
+          "note": "Edited for voice, tightened structure, and corrected MDX examples, 404/login behavior, and autosave details against magazine-blog."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "published",
+          "note": "Promoted to src/content/posts/newsroom-in-the-repo.mdx as standalone article (draft: false, publishedAt: 2026-12-21, order: 1, coverPriority: 9)."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "published",
+          "note": "Editorial overhaul: replaced architecture-tour framing with a three-trap escalation story (MDX RCE + worker DOM bug, Vite HMR reloading the editor, hosted OAuth + vercel-ignore), switched to section: lab / format: postmortem, and assigned to issue field-guide/ship-it-yourself (Vol. 1 No. 2, order: 2, coverPriority: 8)."
+        }
+      ],
+      "review": {
+        "editor": "gemini-4-neon",
+        "notes": "Previous published version read like a security audit and module inventory. Reworked in place around the real engineering escalation: wanting one edit screen on a static Astro blog and ending up with 3,330 lines across src/lib/studio/ and src/scripts/studio/client.ts. Added concrete verified traps from the repo (decode-named-character-reference touching document inside the Web Worker and requiring a Vite alias in astro.config.mjs, Vite HMR reloading the editor on save, PID-checked .studio/write.lock, lstat symlink checks, assetsInlineLimit: 0 for CSP, and two-line scripts/vercel-ignore.mjs). Assigned to new issue ship-it-yourself (Field Guide Vol. 1 No. 2)."
+      }
+    },
+    {
+      "file": "src/content/posts/praxis-forking-the-workspace.mdx",
+      "slug": "praxis-forking-the-workspace",
+      "title": "Forking an AI coding app and shipping it myself",
+      "publication": "field-guide",
+      "issue": "ship-it-yourself",
+      "section": "build",
+      "format": "feature",
+      "topic": "Forking T3 Code to add @-mentionable bots and inheriting merge-safe rebrand ratchets, self-signed macOS Squirrel updates, OpenSSL 4 quirks, and an Android package collision.",
+      "writtenBy": {
+        "provider": "opencode",
+        "model": "muse-ember-1.1-free",
+        "variant": "high"
+      },
+      "status": "published",
+      "history": [
+        {
+          "at": "2026-12-21",
+          "status": "pending",
+          "note": "Generated from a grounded brief."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "approved",
+          "note": "Edited for voice, tightened prose, and verified signing, release, and Android package-collision details against Praxis."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "published",
+          "note": "Promoted to src/content/posts/praxis-forking-the-workspace.mdx as standalone article (draft: false, publishedAt: 2026-12-21, order: 2, coverPriority: 8)."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "published",
+          "note": "Editorial overhaul: stripped README recap and rebuilt as lead feature for issue field-guide/ship-it-yourself (Vol. 1 No. 2, order: 1, coverPriority: 9) with concrete fork/release scars from Praxis."
+        }
+      ],
+      "review": {
+        "editor": "gemini-4-neon",
+        "notes": "Strongest topic in the lineup, but the previous version collapsed into install docs and README command dumps. Reworked in place around the actual fork story grounded in Praxis source: why 42 @t3tools/* packages stay unrenamed (~3,900 upstream commits between v0.1.15 and v0.1.17), the brand.guard.test.ts regex ratchet catching phc_/pk_live_ keys and T3 strings, port 4773 (3773 + 1000) and ~/.praxis isolation from migration-from-t3-code.md, OpenSSL 4 -legacy PKCS#12 export for macOS Squirrel updates in scripts/sign-local-mac.sh, https://observe.invalid (RFC 6761) in apps/mobile/app.config.ts, and shipping an arm64-v8a Android APK that still collides with com.t3tools.t3code. Assigned as lead feature of ship-it-yourself (Field Guide Vol. 1 No. 2)."
+      }
+    },
+    {
+      "file": "src/content/posts/one-protocol-many-hosts.mdx",
+      "slug": "one-protocol-many-hosts",
+      "title": "Four platforms, twelve CI jobs, and a blank screen",
+      "publication": "field-guide",
+      "issue": "wire-before-world",
+      "section": "lab",
+      "format": "field-notes",
+      "topic": "Why Grootscape built four hosts, twelve CI checks, and a 72-line JSON byte fixture before tile one—and how that skeleton survived swapping Rust + WebGPU for C++23 + SDL3 + WebGL 2.",
+      "writtenBy": {
+        "provider": "opencode",
+        "model": "nemotron-3.5-super-vl-free",
+        "variant": "high"
+      },
+      "status": "published",
+      "history": [
+        {
+          "at": "2026-12-21",
+          "status": "pending",
+          "note": "Generated from a grounded brief."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "approved",
+          "note": "Reworked opening and structure, fixed ClientHello version-check and production claims against Grootscape, and tightened host/CI details."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "published",
+          "note": "Promoted to src/content/posts/one-protocol-many-hosts.mdx as standalone article (draft: false, publishedAt: 2026-12-21, order: 3, coverPriority: 7)."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "published",
+          "note": "Editorial overhaul: flipped angle from dry wire-spec summary to the Rust-to-C++23 client transplant (PR #167) and the yak-shaving vs. foundation tradeoff, switched to section: lab / format: field-notes, and assigned to issue field-guide/wire-before-world (Vol. 1 No. 3, order: 1, coverPriority: 7)."
+        }
+      ],
+      "review": {
+        "editor": "gemini-4-neon",
+        "notes": "Previous published version read like a protocol spec sheet and toolchain list for a blank screen. Flipped the entire piece around the real story in docs/decisions/0001-cpp23-client.md, docs/decisions/0002-world-tick-and-intent-processing.md, and docs/verification/cpp23-migration.md: ripping out Rust + WebGPU and rewriting all four hosts in C++23 + SDL3 + WebGL 2 without touching the .NET 10 server, verified by the 72-line protocol/fixtures/v1.json and 61-line raw-socket tools/test-server-integration.py. Added concrete scars (hidden-canvas bug #161, Linux TSan mmap randomization, ADR 0002's 1,000-session queue benchmark) and an honest verdict on carrying 12 CI jobs before movement exists. Assigned to new issue wire-before-world (Field Guide Vol. 1 No. 3)."
+      }
+    },
+    {
+      "file": "drafts/domain-first-osrs-tracking.mdx",
+      "slug": "domain-first-osrs-tracking",
+      "title": "A domain model that refuses Next.js",
+      "publication": "field-guide",
+      "section": "build",
+      "format": "column",
+      "topic": "Skillbound: isolating OSRS XP tables and three-valued quest requirement logic into a pure package with one runtime dependency (zod), and the real cost of strict boundaries.",
+      "writtenBy": {
+        "provider": "opencode",
+        "model": "mimo-v2.6-flash-free",
+        "variant": null
+      },
+      "status": "approved",
+      "history": [
+        {
+          "at": "2026-12-21",
+          "status": "pending",
+          "note": "Generated from a grounded brief."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "approved",
+          "note": "Re-judged as REWRITE and rewritten from actual Skillbound source code; kept draft: true in backlog/drafts/ ready for promotion."
+        }
+      ],
+      "review": {
+        "editor": "gemini-4-neon",
+        "notes": "Verdict: REWRITE -> approved (kept in backlog/drafts/ with draft: true). Original draft was unpublishable because the model only read a stale docs/README.md and falsely claimed the requirements engine and character UI were unfinished ('I don't know which, and the README doesn't say'), when packages/domain/src/requirements/evaluate.ts (with unit tests) and apps/web/src/app/(app)/{characters,compare,trading} already exist. Rewrote from real code around the genuinely interesting design story: why partial OSRS data breaks booleans and requires Kleene three-valued logic (MET/NOT_MET/UNKNOWN, with null vs undefined differing between quest facts and item-possessed checks), freezing the 126-level XP table, keeping packages/domain at one runtime dependency (zod) while pushing p-retry/cache to the rim, and the real mapping tax plus README drift."
+      }
+    },
+    {
+      "file": "drafts/unpacking-a-conquer-client.mdx",
+      "slug": "unpacking-a-conquer-client",
+      "title": "Keeping a 20-year-old MMO client readable",
+      "publication": "red-ops",
+      "section": "dev",
+      "format": "feature",
+      "topic": "Keeping a 2003 Conquer Online client readable and bootable: disassembler-lifted ThreeWay decryption, suspended-process APC DLL injection that trips antivirus, and isolating Win32 for unit tests.",
+      "writtenBy": {
+        "provider": "opencode",
+        "model": "flint-v1.1-free",
+        "variant": null
+      },
+      "status": "approved",
+      "history": [
+        {
+          "at": "2026-12-21",
+          "status": "pending",
+          "note": "Generated from a grounded brief."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "approved",
+          "note": "Re-judged as REWRITE and rewritten from actual Conquer tools source; kept draft: true in backlog/drafts/ ready for a future red-ops issue."
+        }
+      ],
+      "review": {
+        "editor": "gemini-4-neon",
+        "notes": "Verdict: REWRITE -> approved (kept in backlog/drafts/ with draft: true for red-ops). Original draft was an unreadable inventory of CLI flags, Win32 API calls, and zip filenames in tools/archives/ that never explained why any of it exists. Strong underlying topic for Conquer Online Adventures (red-ops), so rewrote from actual source in tools/3.0-client-decrypt-encrypt and tools/ConquerLoader: led with the literal x86-64 disassembly comments still sitting inside ThreeWayDecryption.cs, verified the reversed DE BD C0 DA key, asymmetric 0x0b0b/0xB1B1 round seeds, and 0x54 XOR tail, connected it to why booting Conquer.exe blacknull requires suspended-process QueueUserAPC DLL injection (including injecting ActiveX Flash) that triggers Windows Defender, and showed how ConquerLoader's ProcessOps seam makes the injector planner unit-testable with Catch2."
+      }
+    },
+    {
+      "file": "drafts/printing-a-blog.mdx",
+      "slug": "printing-a-blog",
+      "title": "The rack is a shelf, not a feed",
+      "publication": "field-guide",
+      "section": "trail",
+      "format": "column",
+      "topic": "The magazine-rack metaphor behind The Rack, and where it helps or fights the web.",
+      "writtenBy": {
+        "provider": "opencode",
+        "model": "hy4-flash-free",
+        "variant": "high"
+      },
+      "status": "rejected",
+      "history": [
+        {
+          "at": "2026-12-21",
+          "status": "pending",
+          "note": "Generated from a grounded brief."
+        },
+        {
+          "at": "2026-12-21",
+          "status": "rejected",
+          "note": "Rejected on editorial audit: central critique is factually wrong (getIssues() already sorts newest-first by date) and navel-gazing about CSS hover tilts overlaps with newsroom-in-the-repo."
+        }
+      ],
+      "review": {
+        "editor": "gemini-4-neon",
+        "notes": "Verdict: REJECT. Two fatal problems: (1) Factually wrong on its headline complaint—the draft claims getFreshShelf(6) does no date comparison and takes arbitrary list order, when getIssues() in src/lib/content/issues.ts explicitly sorts newest-first via compareIsoDatesDesc(a.date, b.date). (2) Weak, self-referential topic: with newsroom-in-the-repo already covering The Rack's real engineering story, a second meta-post dissecting CSS hover tilts (--dur-lift), tiltFor, and magazine-rack metaphors is filler nobody outside the repo will click. Kept in backlog/drafts/ for the record."
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+---
+publication: field-guide
+section: build
+format: column
+difficulty: intermediate
+publishedAt: "2026-12-21"
+headline: "A domain model that refuses Next.js"
+dek: "Skillbound's core OSRS package has one runtime dependency, three-valued quest logic, and a strict boundary that forces manual mapping everywhere."
+summary: "Why Skillbound isolates OSRS XP math and quest requirement graphs into a framework-free package, and what that separation actually costs."
+tags:
+  - typescript
+  - osrs
+  - architecture
+draft: true
+order: 0
+coverPriority: 0
+---
+
+Open `packages/domain/package.json` in Skillbound and look at `"dependencies"`. There is one line in the entire object:
+
+```json
+"dependencies": {
+  "zod": "^4.3.6"
+}
+```
+
+No Next.js. No Drizzle. No Postgres driver. No `fetch` wrapper. Everything else in the file (Vitest, TypeScript, ESLint) is a dev dependency.
+
+Skillbound is an Old School RuneScape progression tracker: multi-character lookups, XP calculators, quest and diary requirements, Grand Exchange price feeds, and comparison views. Most Next.js apps put that math right next to route handlers and ORM queries because it takes five minutes less on day one. Keeping `packages/domain` allergic to frameworks was a deliberate bet that OSRS game rules outlive every web stack and third-party API wrapped around them.
+
+## Why OSRS requirements break plain booleans
+
+The XP table is the easy part to keep pure. `packages/domain/src/data/xp-table.ts` exports an `Object.freeze` array of the 126 canonical OSRS experience thresholds (level 99 at `13,034,431` XP, virtual level 126 at `200,000,000` XP), and `xp-calculator.ts` turns numbers into `XpCalculationResult` objects without caring whether the caller is a React Server Component or a CLI script.
+
+The interesting domain problem shows up the moment you try to answer a simple player question: "Can this character start this quest or finish this achievement diary?"
+
+In OSRS, your knowledge of a character is always partial. Jagex's official Hiscores API gives you skill levels and boss kill counts, and tells you nothing about completed quests, achievement diaries, or bank items. Third-party exports from RuneLite fill in some of those blanks, for some accounts, some of the time.
+
+A boolean (`met: true | false`) lies in that situation. Saying a player has *not* finished Dragon Slayer just because Jagex's hiscores never report quests turns every recommendation screen into noise.
+
+So `packages/domain/src/requirements/evaluate.ts` models requirement checks with three-valued logic (`MET`, `NOT_MET`, `UNKNOWN`) across thirteen requirement kinds (`skill-level`, `quest-complete`, `diary-complete`, `diary-task`, `unlock-flag`, `activity-score`, `combined-skill-level`, `combat-level`, `combat-achievement`, `item-possessed`, `manual-check`, `all-of`, and `any-of`), closed with a `never` exhaustiveness check so adding a new requirement type breaks the TypeScript build until the evaluator handles it.
+
+Even `null` and `undefined` mean different things depending on the fact source. In `resolveBoolean`, `null` means the data source is missing (`UNKNOWN`), whereas once a quest map is present, an absent quest key (`undefined`) resolves to `NOT_MET`. Look fifty lines lower at `item-possessed`, and `undefined` returns `UNKNOWN` instead, because not seeing an item in partial character facts never proves it is absent from a player's bank. `manual-check` always returns `UNKNOWN`.
+
+Composite requirements follow Kleene logic:
+
+- `all-of` returns `NOT_MET` if any child is `NOT_MET`, `UNKNOWN` if any child is `UNKNOWN`, and `MET` only when every child passes.
+- `any-of` flips it: one `MET` child wins immediately, otherwise `UNKNOWN` beats `NOT_MET`.
+
+None of that logic needs a database connection, a Next.js request object, or an HTTP mock to test. `evaluate.test.ts` and `xp-calculator.test.ts` run straight through Vitest in milliseconds.
+
+## Pushing flaky APIs to the rim
+
+While the game math stays quiet, every external OSRS data source is loud and unreliable. Jagex hiscores throttle and drop connections. The OSRS Wiki requires a real `User-Agent` header. Wise Old Man, TempleOSRS, OSRSBox, and Collection Log each have their own rate limits and payload quirks.
+
+Skillbound isolates all of that failure surface in sibling packages (`@skillbound/hiscores`, `@skillbound/wiki-api`, `@skillbound/integrations`, `@skillbound/database`). Check `packages/hiscores/package.json` and read the dependency arrows:
+
+```json
+"dependencies": {
+  "@skillbound/cache": "workspace:*",
+  "@skillbound/domain": "workspace:*",
+  "p-retry": "^7.1.1",
+  "zod": "^4.3.6"
+}
+```
+
+Every arrow points inward. The hiscores client imports types and schemas from `@skillbound/domain`, wraps calls in `p-retry`, caches through `@skillbound/cache`, and validates raw responses with `zod`—the one runtime dependency `domain` allows itself so schemas can be shared as plain values instead of duplicated at every boundary. `@skillbound/domain` has no idea `p-retry`, Drizzle, or Next.js exists.
+
+## What the boundary actually costs
+
+Keeping a pure domain package sounds clean in an architecture diagram. Writing code against it every day has real friction.
+
+The first cost is translation glue. Inside `apps/web/src/app/(app)/` (the `characters`, `compare`, and `trading` routes), you can never query a Drizzle character row and hand it straight to `evaluateRequirementSet`. Something at the edge has to reshape database rows and cached API payloads into a plain `CharacterFacts` object every time. On a solo project, that boilerplate feels tedious right up until the day you refactor a table column and realize zero calculator tests broke.
+
+The second cost is that clean architecture makes it easy to overbuild the core while the surrounding documentation drifts. Open `docs/README.md` in the repo today and the status section still lists the requirements engine and character management UI under "In Progress", even though `packages/domain/src/requirements/evaluate.ts` has a full test suite and `apps/web/src/app/(app)/characters` is sitting right there in the app tree. Pure unit tests force code boundaries to stay honest; nothing forces a README checklist to keep up.
+
+If I were building a throwaway weekend calculator, a separate `@skillbound/domain` package with strict workspace boundaries would be wasted ceremony. For a tracker juggling six flaky third-party APIs and a 25-year-old game's rulebook, putting a wall between the math and the plumbing is the one decision I would keep unchanged. The next thing that will actually test that wall is wiring live RuneLite and WikiSync quest facts into `CharacterFacts`—where `UNKNOWN` finally has to flip to `MET` or `NOT_MET` in production.

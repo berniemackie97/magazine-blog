@@ -1,0 +1,72 @@
+---
+publication: red-ops
+section: dev
+format: feature
+difficulty: advanced
+publishedAt: "2026-12-21"
+headline: "Keeping a 20-year-old MMO client readable"
+dek: "To mod and boot a 2003 Conquer Online client today, you need a hand-lifted 3-Way cipher tool and a C++20 DLL injector that antivirus hates."
+summary: "Reverse-engineered ThreeWay decryption, suspended-process APC injection, and isolating Win32 so a legacy game loader stays unit-testable."
+tags:
+  - reverse-engineering
+  - conquer-online
+  - cpp
+draft: true
+order: 0
+coverPriority: 0
+---
+
+Open `ThreeWayDecryption.cs` in my Conquer tools folder and you can still see the ghost of the disassembler in the margins:
+
+```csharp
+cipherText[2] ^= keys[0];//xor     ecx, r8d
+esi ^= cipherText[2];//xor     esi, ecx
+cipherText[1] ^= keys[1];//xor     r15d, r10d
+cipherText[0] ^= keys[2];//xor     r13d, r9d
+```
+
+Somebody lifted that routine out of a Conquer Online client binary register by register (`eax`, `ebx`, `esi`, `r12`), translated `shld` and `rol` instructions into C# targeting .NET Framework 3.5, stamped `Copyright © Ceausu Sorin (AlexxSoryn) 2023` into the console prompt, and dropped it into the private-server community. There is no format spec for the 3.0 client files. That C# project is the closest thing to a spec left standing.
+
+Preserving a 20-year-old MMO is mostly archaeology with a debugger. You want two unglamorous things: read the game's encrypted client data without corrupting the originals, and boot a 32-bit Windows executable from the Windows XP era on a modern machine without fighting dead Flash plugins and hardcoded official server IPs.
+
+## Twelve-byte blocks and a 0x54 tail
+
+`CryptoTool` (`tools/3.0-client-decrypt-encrypt`) looks tiny until you try to reimplement it and get one constant wrong.
+
+`ThreeWay.cs` slices any input file into 12-byte blocks and feeds each block through twelve rounds of a 3-Way block cipher (three 32-bit words per block). Whatever does not fill a 12-byte block (the final `length % 12` bytes) gets XORed with `0x54` in both directions.
+
+Two gotchas sit right inside `Program.cs` and `ThreeWayDecryption.cs`:
+
+- The 12-byte key in `Program.cs` starts as `DE BD C0 DA` repeated three times and then calls `.Reverse().ToArray()`, so the cipher actually initializes with `DA C0 BD DE` repeated three times.
+- Encryption and decryption do not share a round-key seed. `ThreeWayEncryption` seeds its 12-round LFSR schedule (`roundKey *= 2; if ((roundKey & 0x10000) != 0) roundKey ^= 0x11011`) from `0x0b0b`. `ThreeWayDecryption` seeds from `0xB1B1`, transforms the key schedule with `UpdateKeys`, and reverses byte order on all three words before and after the rounds.
+
+The tool itself has zero safety rails. It reads the target file into memory, asks you to type `1` for Encrypt or `2` for Decrypt, and writes the transformed bytes straight back over the original path. Because the file size never changes, an accidental double-decrypt looks identical to valid ciphertext at a glance.
+
+The only discipline that holds up is treating the original client files as read-only artifacts and verifying every change by round trip: decrypt a copy, inspect or edit it, re-encrypt an untouched copy, and diff it byte-for-byte against the original. Because the `0x54` tail is symmetric, a clean round trip proves both the block transform and the remainder handling agree down to the last byte. If the diff misses by one byte, the tool has a bug—never patch the client file by hand to cover it up.
+
+## Why booting Conquer.exe looks like malware
+
+Reading the data files is only half the problem. Actually launching `Conquer.exe` today requires lying to the binary before its own entry point runs.
+
+Even back in the Dragon launcher era (`tools/ConquerLoader/dragon-main`), booting Conquer Online for a private server meant passing `blacknull` on the command line to bypass the official auto-patcher and injecting three DLLs into the client: `Dragon.Module.Connect` to redirect sockets away from official servers, `Dragon.Module.Websites` to kill browser popups, and `Dragon.Module.Flash` to load an ActiveX Flash plugin straight out of the client directory because Windows killed system Flash years ago.
+
+To pull that off before `Conquer.exe` initializes its network stack, a launcher has to follow the exact Win32 sequence antivirus scanners flag as malware:
+
+1. Start the 32-bit game client with `CreateProcessW` and `CREATE_SUSPENDED` so the main thread stays frozen at birth.
+2. Check architecture parity with `IsWow64Process` and bail out if loader and client bitness do not match.
+3. Allocate remote memory inside the suspended game process with `VirtualAllocEx`, write each DLL's wide-character path into it, resolve `LoadLibraryW` from `kernel32`, and queue it onto the frozen main thread with `QueueUserAPC`.
+4. Resume the thread, poll `CreateToolhelp32Snapshot(TH32CS_SNAPMODULE)` until every enabled module appears in the loaded list, and free the remote buffers.
+
+Dragon's own README has an FAQ entry dedicated to explaining why Windows Defender flags the launcher as a virus. Code injection is the mechanism; there is no polite API for patching a 2003 closed-source client at startup.
+
+## Putting a test seam around a DLL injector
+
+The problem with old private-server launchers is that everything (argument quoting, JSON config, DLL discovery, Win32 handles, and raw UI dialogs) usually lives in one tangled `.cpp` file that you can only test by launching a real game executable as Administrator on Windows.
+
+`tools/ConquerLoader` is my C++20/CMake rewrite built around one constraint: isolate the Win32 injection surface so everything else can run under Catch2 tests without ever spawning a suspended process.
+
+The core library (`loader-core`) splits cleanly into `CommandLine` (using `std::wstring` end to end so Windows paths do not mangle across code pages), `ConfigRepository` (`conquer_loader.json` in the working directory or `%APPDATA%\ConquerLoader`), `ModuleCatalog` (scanning for `Conquer.Module.*.dll` plus optional `.json` manifests), and `InjectionPlan`. `Injector` itself never calls Win32 directly; it talks to a narrow `SystemInterfaces::ProcessOps` interface backed by RAII handle wrappers (`Win32Handle.cpp`) in production and a fake in unit tests.
+
+That separation gives you two things Dragon never had: a `--dry-run` flag that prints the exact launch command, module order, and conflicts without touching the OS, and an automated test suite covering CLI overrides, duplicate DLL resolution, architecture mismatches, and UI ViewModel state transitions.
+
+What I still do not have is a clean standalone spec for the 3.0 client format or a modern replacement for the original binary itself (though `Preservation-CO-Client-main.zip` in `tools/archives` is an early Rust + `wgpu` reader pointing in that direction). Until a full open-source client exists, keeping Conquer Online alive means keeping the disassembler-lifted C# cipher next to a unit-tested Win32 injector—and adding your own build folder to Windows Defender exclusions.

@@ -1,0 +1,18 @@
+{
+  "publication": "field-guide",
+  "slug": "bench-notes",
+  "title": "Bench Notes",
+  "volume": 1,
+  "number": 2,
+  "date": "2026-12-21",
+  "visibility": "draft",
+  "status": "open",
+  "editorNote": "Five pieces from the workshop: a CMS living in its own repo, a fork that ships itself, one protocol across four hosts, a domain package that refuses frameworks, and a rack that is really a shelf.",
+  "coverDek": "What the work actually costs",
+  "coverLines": [
+    "The CMS in the repo",
+    "One protocol, four hosts",
+    "Shipping your own fork"
+  ],
+  "price": "Free"
+}
