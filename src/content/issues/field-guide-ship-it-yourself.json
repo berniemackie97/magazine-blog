@@ -1,0 +1,17 @@
+{
+  "publication": "field-guide",
+  "slug": "ship-it-yourself",
+  "title": "Ship It Yourself",
+  "volume": 1,
+  "number": 2,
+  "date": "2026-12-14",
+  "visibility": "public",
+  "status": "locked",
+  "editorNote": "Two stories about skipping a hosted platform and inheriting the plumbing anyway: a forked AI workspace shipping its own macOS DMGs and Android APKs, and a static blog that grew a 3,300-line CMS.",
+  "coverDek": "What DIY distribution actually costs",
+  "coverLines": [
+    "Forking an AI app and shipping the APK",
+    "How a static blog grew a 3,300-line CMS"
+  ],
+  "price": "$0 DIY"
+}

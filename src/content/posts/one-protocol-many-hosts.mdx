@@ -1,40 +1,41 @@
 ---
 publication: field-guide
-section: build
-format: feature
+issue: wire-before-world
+section: lab
+format: field-notes
 difficulty: advanced
 publishedAt: "2026-12-21"
-headline: "One protocol, four hosts, and a .NET server"
-dek: "Grootscape keeps its C++23 client and .NET 10 server honest with one JSON byte fixture, even while the hosts still render a blank screen."
-summary: ""
+headline: "Four platforms, twelve CI jobs, and a blank screen"
+dek: "Grootscape has no gameplay yet, but its 72-line JSON byte fixture already survived ripping out Rust and rewriting the client in C++23."
+summary: "Replacing a Rust multiplayer client with C++23 across desktop, web, Android, and macOS while leaving the .NET server untouched."
 tags:
   - cpp
   - dotnet
   - gamedev
 draft: false
-order: 3
+order: 1
 coverPriority: 7
 ---
 
-`01000101` is a Windows `ClientHello` at protocol version 1: opcode `0x01`, big-endian version `0x0001`, platform `0x01`. It lives in `protocol/fixtures/v1.json`, and that file is the entire source of truth for Grootscape's wire format.
+If you build Grootscape on Windows, Linux, macOS, Android, Swift, and Chromium today, clear all 12 required CI jobs, and launch the game, you get a solid colored rectangle. On Android and the Swift macOS host, you don't even get the rectangle—you get a printed engine version string.
 
-Grootscape is a self-hosted multiplayer RPG split between a C#/.NET 10 server and a C++23 client engine wrapped by four platform hosts. Both sides have to agree on every byte before anything interesting happens on screen. Rather than generating code from an IDL or trusting one runtime's tests to stand in for the other, the C++ codec (`src/client/include/grootscape/protocol.hpp` and `src/client/cpp/protocol.cpp`) and the C# codec (`src/server/Grootscape.Protocol`) both test themselves against the same JSON fixture. Every valid message is pinned to exact hex bytes, and every invalid byte sequence is pinned to one of six error names: `empty`, `unknownOpcode`, `truncated`, `trailingBytes`, `invalidValue`, or `unsupportedVersion`.
+Meanwhile, the authoritative .NET 10 server boots up, opens a WebSocket endpoint at `/play`, ticks cleanly every 600 milliseconds, answers a four-byte `ClientHello` with a five-byte `ServerWelcome`, and closes the socket with status `1002` if you dare send a second message.
 
-The rule in `protocol/README.md` is blunt: the spec, the fixture, and both codecs change in the same pull request.
+On paper, that looks like textbook yak-shaving. Why carry CMake, Ninja, SDL3, Emscripten, Playwright, Android NDK 29, Swift static linkage, ASan, TSan, and a .NET container health probe before a player can walk one tile?
 
-## One byte, big-endian, one WebSocket frame
+The honest answer is that the skeleton already paid its first real bill. In PR #167, I ripped out the entire original Rust client (Cargo manifests, `Cargo-NDK` Gradle glue, WebGPU assumptions, and all) and replaced it with a C++23 client on SDL3 and WebGL 2 across all four platform hosts, without changing a single line of the .NET 10 server.
 
-The wire format fits in a short table. Every message starts with a one-byte opcode followed by its fields in order. Integers are unsigned and big-endian. Decoders reject missing bytes, extra bytes, unknown opcodes, and unknown enum values, and v1 caps any message at 1024 bytes.
+## The 72-line file that survived a language transplant
 
-Transport is a binary WebSocket to `/play`, one protocol message per frame, with text frames rejected (close status `1003`). WebSockets are boring and work in the browser without a sidecar proxy, so desktop, web, Android, and macOS can eventually share one transport layer.
+When a client and server live in different languages, wire drift usually hides until two real binaries talk to each other. Grootscape's rule in `protocol/README.md` is blunt: the spec, the fixtures, and both codecs change in the same pull request.
 
-Version 1 defines three messages:
+The entire contract lives in `protocol/fixtures/v1.json`, a 72-line file pinning every valid message to exact big-endian hex bytes and every bad input to one of six error names (`empty`, `unknownOpcode`, `truncated`, `trailingBytes`, `invalidValue`, `unsupportedVersion`). Version 1 has only three messages over binary WebSocket frames (text frames die with close status `1003`, messages over 1024 bytes die with `1009`):
 
-- `ClientHello` (`0x01`): `u16` protocol version, `u8` platform (`windows` 1 through `web` 5).
-- `ServerWelcome` (`0x02`): `u16` protocol version, `u16` tick duration in milliseconds (`600` by default).
-- `ServerReject` (`0x03`): `u8` reason (`unsupportedVersion` or `malformed`), followed by a `1002` close.
+- `0x01` `ClientHello`: `u16` protocol version, `u8` platform (`windows` 1 through `web` 5). A Windows v1 hello is `01000101`.
+- `0x02` `ServerWelcome`: `u16` protocol version, `u16` tick duration in milliseconds (`0200010258` for `600` ms).
+- `0x03` `ServerReject`: `u8` reason (`unsupportedVersion` or `malformed`), followed by a `1002` close.
 
-One ordering rule in the decoder already earned its keep. The opcode and the two-byte version sit at the start of `ClientHello` and are fixed across protocol versions. In `ClientHello.cs`, the server checks the opcode and reads the `u16` version before checking total length or reading the platform byte. That is why the fixture `client-hello-future-version` (`0100020500ff`, six bytes long) must return `unsupportedVersion` instead of `trailingBytes`. A future client with a wider hello payload still gets a clean version rejection instead of a generic framing error.
+One tiny ordering rule in that fixture already caught a subtle versioning trap. In `src/server/Grootscape.Protocol/ClientHello.cs`, the server checks the opcode (`0x01`) and reads the two-byte version *before* checking total packet length or validating the platform enum. That is why this six-byte fixture must fail with `unsupportedVersion`, never `trailingBytes`:
 
 ```json
 {
@@ -45,20 +46,28 @@ One ordering rule in the decoder already earned its keep. The opcode and the two
 }
 ```
 
-## Authority on the server, plumbing everywhere else
+If version 2 ever adds fields to `ClientHello`, an older server still gives a clean version rejection instead of blaming the client for malformed framing.
 
-The server deploys as one ASP.NET Core host, `Grootscape.Server`, wired by feature folders (`World/`, `Network/`, `Health/`, `Observability/`). Game rules live in `Grootscape.World` and the wire codec lives in `Grootscape.Protocol`; neither project references ASP.NET, sockets, or storage. World state has a single writer—a hosted tick loop running on a `PeriodicTimer` driven by an injected `TimeProvider` so tests control time. When real player actions arrive, network handlers will push intent into a queue drained at the start of each 600ms tick, keeping socket and disk I/O off the simulation thread.
+To prove the C++23 rewrite still spoke the same dialect as the untouched C# server, `tools/test-server-integration.py` skips mocks completely. In 61 lines of stdlib Python, it boots a Release `Grootscape.Server` on an ephemeral port, performs a raw RFC 6455 WebSocket handshake over a bare TCP socket, shells out to the compiled C++ `protocol-peer` binary to generate a `ClientHello`, masks and sends the binary frame, reads back the server's five-byte `ServerWelcome`, and hands those hex bytes right back to `protocol-peer` to verify it decodes `600`.
 
-Right now that authority has nothing to arbitrate. Version 1 defines zero messages after `ServerWelcome`; the server holds the WebSocket open until one side closes it, and any extra message triggers a `1002` protocol error. The README says as much up front: gameplay and mobile scene rendering remain planned work in GitHub Issues. I am not going to dress up a handshake as a playable game.
+When Rust came out and C++23 went in, that 61-line script and the 39 existing .NET tests never had to change. Either the new C++ binary shook hands with the old .NET server or CI stayed red.
 
-What actually works today is the verification harness around it. `tools/test-server-integration.py` starts a Release `Grootscape.Server`, opens a raw WebSocket to `/play`, invokes the compiled C++ `protocol-peer` binary to emit a `ClientHello`, sends the masked binary frame, and feeds the server's five-byte `ServerWelcome` back into `protocol-peer` to confirm it decodes `600`. On the C++ side, `.github/workflows/verify.yml` runs `ctest` under both `asan` and `tsan` presets in separate build directories (since TSan cannot run alongside ASan), alongside `clang-tidy`, `clang-format --dry-run --Werror`, `dotnet format --verify-no-changes`, Release builds, unit tests, the region-compiler tests, and a live container health probe. Merging to `main` requires all 12 Verify jobs plus the commit metadata check.
+## What four hosts actually break when you wire them early
 
-## The cost of carrying four hosts early
+Keeping four hosts alive before gameplay exists is tedious, and the migration verification log (`docs/verification/cpp23-migration.md`) reads like a catalog of platform weirdness that normally ambushes projects six months later:
 
-Keeping four client hosts alive before a game exists is tedious work, and it shows up in the toolchain list. Desktop builds with CMake, Ninja, SDL3 (pinned by SHA-256), and C++23 across Windows, Linux, and macOS. The browser host pins Emscripten 4.0.20, requires WebGL 2 with no WebGPU-only path, and runs Playwright Chromium tests against hidden startup, resize, and pixel readback. Android needs JDK 17, Android SDK 36, NDK 29, and CMake 3.31.6 to build `arm64-v8a` and `x86_64` native libraries and run instrumented tests on an emulator. The macOS host is a Swift package linking `grootscape_native` statically.
+- **Web**: Dropping Rust also meant dropping WebGPU for now. ADR 0001 deliberately locks Emscripten 4.0.20 to OpenGL ES translated to WebGL 2, because pulling in Dawn/WebGPU for a clear-screen contract would add a second graphics stack for zero gain. Even a blank canvas had a real bug: issue #161 caught browsers failing when the page booted in a hidden tab with a zero-sized canvas, so the Playwright Chromium suite now tests hidden startup, resize, context loss, and pixel readback.
+- **Linux sanitizers**: ASan/UBSan and TSan cannot run in the same binary, so they live in separate CMake presets (`asan` and `tsan`), and CI had to lower Linux mmap randomization just to keep the TSan runtime from choking on modern kernels.
+- **Desktop and mobile packaging**: CMake fetches SDL3 `3.4.20` pinned by commit and SHA-256. Android pins JDK 17, SDK 36, NDK 29, and CMake 3.31.6 to emit both `arm64-v8a` and `x86_64` libraries through JNI. Swift links `grootscape_native` statically. Every distribution target (desktop install, `apps/web/pkg`, the Swift `Licenses` bundle, and Android APK assets) even packages `LICENSE` and `THIRD_PARTY_NOTICES` automatically.
 
-And what do those four hosts show right now? Desktop and browser clear the screen to a verified color. Android and the Swift macOS host report the shared engine version string and stop there (SurfaceView rendering on Android is tracked in issue #43, Swift rendering in #45, and client networking itself in #36).
+The server side got the same discipline-first treatment. `Grootscape.World` and `Grootscape.Protocol` have zero references to ASP.NET, sockets, or disk. The 600ms tick loop runs on a `PeriodicTimer` driven by an injected `TimeProvider` so tests control simulated time directly. ADR 0002 even benchmarked three queue designs across 1,000 simulated sessions before writing movement—choosing a per-session synchronized `Queue<T>` (15.05 ms total across 1,000 ticks) over a shared bounded channel (17.64 ms) and per-session bounded channels (34.09 ms) mostly because a single world admission gate gives every player a clean per-tick cutoff instead of letting socket arrival jitter decide who moves first.
 
-There is a real tradeoff in building the skeleton this wide first. Every change to build layout, third-party license notices, or CMake presets has to clear all 12 CI jobs before it lands, which slows down experimentation. The payoff is that I never have to untangle platform assumptions out of a working prototype later—the C ABI boundary, Emscripten canvas lifecycle, and sanitizer builds are already non-negotiable from day one.
+## The honest tax of building the plumbing first
 
-That leaves the project as a finished wire contract wrapped around an unfinished game. Movement is next in issue #2, and the open question I actually have is how well hand-written hex fixtures in `protocol/fixtures/` hold up once variable-length gameplay messages start multiplying.
+I am not going to pretend this approach is free.
+
+Every small experiment in Grootscape now has to satisfy `clang-format 22.1.8`, `clang-tidy`, `dotnet format`, ASan, TSan, Chromium Playwright tests, an Android emulator run, Swift linkage, and a live container health check before merging to `main`. If you want to hack together a playable combat prototype in a weekend, 12 required CI jobs is a terrible way to spend your Saturday. You feel every gram of that ceremony when all four apps still have zero networking wired in (client networking is still open in issue #36, Android SurfaceView rendering in #43, Swift rendering in #45).
+
+The bet is that untangling platform boundaries *after* you have 40,000 lines of game logic is worse. Having the C ABI boundary, Emscripten canvas lifecycle, sanitizer presets, and cross-language protocol harness already non-negotiable meant swapping the entire client language was a clean PR instead of a six-month rewrite.
+
+Still, one real question is waiting right around the corner. Movement is next in issue #2. Hand-written hex fixtures in `protocol/fixtures/v1.json` are cheap when the whole game is three fixed-length messages. Once variable-length movement paths, entity deltas, and combat hits multiply those three opcodes into fifty, I am about to find out whether raw JSON hex strings stay a superpower or become the first piece of ceremony I have to replace with a code generator.

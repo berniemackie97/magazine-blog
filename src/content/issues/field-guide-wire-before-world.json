@@ -1,0 +1,17 @@
+{
+  "publication": "field-guide",
+  "slug": "wire-before-world",
+  "title": "Wire Before World",
+  "volume": 1,
+  "number": 3,
+  "date": "2026-12-21",
+  "visibility": "public",
+  "status": "locked",
+  "editorNote": "Building four platform hosts, twelve required CI jobs, and a shared binary fixture before drawing a single game tile, then swapping Rust for C++23 without touching the server.",
+  "coverDek": "Four platforms, twelve checks, zero game",
+  "coverLines": [
+    "Swapping Rust for C++23 before tile one",
+    "Nine bytes that kept a rewrite honest"
+  ],
+  "price": "Free"
+}

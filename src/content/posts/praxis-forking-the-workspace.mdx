@@ -1,80 +1,82 @@
 ---
 publication: field-guide
+issue: ship-it-yourself
 section: build
 format: feature
 difficulty: intermediate
-publishedAt: "2026-12-21"
-headline: "Forking T3 Code and shipping Praxis yourself"
-dek: "Praxis adds bots you can @ in a project thread, while inheriting self-signed macOS updates, Android package collisions, and a four-client parity tax."
-summary: ""
+publishedAt: "2026-12-14"
+headline: "Forking an AI coding app and shipping it myself"
+dek: "I forked T3 Code to add @-mentionable bots. Then I inherited macOS self-signing, OpenSSL 4 quirks, and an Android package collision."
+summary: "What actually breaks when you fork a local-first coding-agent app and cut your own macOS DMGs and Android APKs."
 tags:
   - ai-agents
   - t3-code
-  - desktop
+  - release-engineering
 draft: false
-order: 2
-coverPriority: 8
+order: 1
+coverPriority: 9
 ---
 
-Lose the local certificate in `~/.praxis-signing` and Praxis keeps downloading updates that macOS refuses to install.
+I clicked Fork on T3 Code because I was tired of pasting the same diff-review prompt into coding threads by hand.
 
-That warning sits halfway down the macOS install notes, right between the DMG link and the quarantine command. Nobody leads a launch post with code-signing failure modes. When you fork a desktop and mobile app and ship your own builds, though, the certificate, the update feed, and the Gatekeeper dialogs become half the job.
+That was the whole pitch. Upstream T3 Code already wrapped the agent CLIs I pay for behind a local Node WebSocket server with web, Electron, and mobile clients. I wanted one extra thing: standing bots like `@Reviewer` and `@Scout` stored in local SQLite (`apps/server/src/argos/agentProfiles/AgentProfileStore.ts`) with their own instructions and permission ceilings, sitting right next to repo files in the `@` mention menu.
 
-Praxis is my unofficial fork of T3 Code, a local-first workspace for coding agents. The source keeps the upstream MIT license and copyright notice, while the T3 Code name, wordmark, logos, and app icons remain trademarks of T3 Tools, Inc., which does not sponsor or support Praxis. In practice that means I can fork the code, keep the `@t3tools/*` workspace names so upstream merges stay manageable, and still own every release artifact and signing key from my own repository.
+Adding the feature took a fraction of the time I spent dealing with what came after. Once you fork an app and publish your own binaries, the product feature is the small half. The real fork is ports, trademarks, signing keys, and an Android APK that refuses to share a phone with its parent.
 
-## Bots with standing jobs
+## Living a double life so Git merges survive
 
-The feature I built the fork for is small from the user's side: give a bot a recurring job, like reviewing diffs, and summon it inside a project thread with `@`.
+My first instinct after naming the fork Praxis was to search-and-replace `@t3tools/*` across the workspace. Then I looked at upstream's commit pace. Between `v0.1.15` and `v0.1.17`, upstream moved roughly 3,900 commits, with `apps/web` alone taking more than 1,800 commits per sync.
 
-You create a bot from the sidebar with a name and instructions, then pick it from the mention menu alongside files from the repo. **Settings → Agent profiles** handles editing the role, adjusting its permission ceiling, or archiving it. The two examples in the README are Reviewer, which flags risks in diffs, and Scout, which researches docs and APIs.
+Renaming 42 workspace packages would turn every upstream pull into a wall of lockfile and import conflicts for zero user-facing benefit. So Praxis lives a split existence: every internal package stays `@t3tools/*`, while every user-facing string funnels through a single file, `packages/shared/src/brand.ts`.
 
-Upstream T3 Code wraps provider CLIs and agents such as Codex, Claude Code, Cursor, Grok, and OpenCode behind a Node WebSocket server and serves web, desktop, and mobile clients from it. My bot layer sits inside that thread model instead of replacing the provider. A recurring job keeps its name, instructions, and permission ceiling in local SQLite (`apps/server/src/argos/agentProfiles/AgentProfileStore.ts`) rather than living in a prompt I retype every time I want a diff checked.
+That split only works if upstream merges cannot quietly drag T3 branding back onto the screen. To stop that, I wrote `packages/shared/src/brand.guard.test.ts` as a literal regex ratchet. It scans migrated surfaces (`apps/web/index.html`, the Electron startup paths, the menu bar, CORS, SSH device scripts, and mobile config) and fails the test suite if `T3 Code`, `t3.codes`, `t3.chat`, `com.t3tools`, `pingdotgg`, a PostHog `phc_` token, or a Clerk `pk_live_` key sneaks back in.
 
-Any thread feature in this repo carries a steep surface-area tax. Upstream's `AGENTS.md` calls the most common defect a change that works on the path you tested and is missing everywhere else. The surface list covers web, the Electron desktop wrapper, `apps/mobile` (React Native), and `apps/mobile-nitro`, alongside shared client logic in `packages/client-runtime` and wire contracts in `packages/contracts`. Shipping the mention picker on desktop and ignoring the other clients leaves the fork half-broken, and on a solo fork nobody else is coming along to finish the mobile side.
+Early Praxis builds also shared upstream's macOS bundle ID and `~/.t3` home directory. Running both apps at the same time meant two servers fighting over the same port and the same SQLite database. Moving Praxis to `dev.praxis.app`, `~/.praxis`, the `praxis://` URL scheme, and default port `4773` (upstream's `3773` plus a `1000` offset defined in `brand.ts`) finally let both apps sit side by side. Even `docs/praxis/migration-from-t3-code.md` had to spell out the rule: copy `settings.json` if you want, never copy `statev2.sqlite` or `server-owner.sqlite`, and never point `T3CODE_HOME` at `~/.t3`.
 
-The architecture doc splits Praxis into three internal pillars: Techne for clients and interactive sessions, Logos for memory and knowledge, and Argos for agent profiles, delegation, and workflows. Right now most of what actually ships is the Argos slice—profiles and mentions—and the rest of the map is still ahead of me.
+## The $0 macOS signing trap
 
-## Two release pipelines, maintained by hand
+Shipping macOS builds without an Apple Developer account sounds easy until release number two.
 
-Releases go to `berniemackie97/Praxis` on GitHub, and the desktop updater reads directly from there. Cutting a macOS build takes four commands:
+Gatekeeper complaining on first launch is annoying, sure. You tell people to right-click `Praxis (Beta).app` and click **Open**, or run `xattr -dr com.apple.quarantine "/Applications/Praxis (Beta).app"`. Anyone installing a hobby DMG from GitHub Releases expects that dialog.
+
+The nasty surprise is Squirrel, the macOS auto-updater inside Electron. Squirrel checks every downloaded update against the installed app's designated requirement before replacing it. If you ship an unsigned or ad-hoc build from source, the app can download updates forever and fail to install every single one. With a self-signed certificate, the designated requirement becomes the certificate hash.
+
+That meant `scripts/sign-local-mac.sh` had to generate one 10-year RSA certificate (`Praxis Local Signing`) in `~/.praxis-signing/praxis-local.p12` and reuse it for every build from that point forward. If I ever lose `~/.praxis-signing` and mint a new cert, every installed copy of Praxis will keep pulling new ZIPs from `berniemackie97/Praxis` on GitHub and silently refusing to install them until the user drags a fresh DMG over `/Applications` by hand.
+
+Even minting that cert hit a macOS wrinkle. OpenSSL 4's default PKCS#12 cipher refuses to import into macOS `security`, so the script exports with `-legacy`, spins up a throwaway keychain in `mktemp -d`, unlocks it, sets the key partition list for `/usr/bin/codesign`, unpacks the Electron ZIP with `ditto`, deep-signs the app, repacks both the ZIP and the DMG, and rewrites `latest-mac.yml` with fresh SHA-512 hashes:
 
 ```sh
-node scripts/update-release-package-versions.ts <version>
-T3CODE_DESKTOP_UPDATE_REPOSITORY=berniemackie97/Praxis vp run dist:desktop:dmg:arm64
-scripts/sign-local-mac.sh
-gh release create v<version> --repo berniemackie97/Praxis \
-  release/Praxis-<version>-arm64.dmg release/Praxis-<version>-arm64.zip release/latest-mac.yml
+openssl pkcs12 -export -legacy -inkey "$signing_dir/praxis-local.key" \
+  -in "$signing_dir/praxis-local.crt" -out "$signing_dir/praxis-local.p12" \
+  -passout "file:$signing_dir/p12-password"
 ```
 
-Every line has a catch. The version script has to bump every releasable package together. `T3CODE_DESKTOP_UPDATE_REPOSITORY` bakes my repo into the Electron build as its update feed. `scripts/sign-local-mac.sh` unpacks the built ZIP, signs `Praxis (Beta).app` inside a throwaway keychain, rebuilds both the ZIP and DMG, and rewrites `latest-mac.yml` with fresh SHA-512 hashes. Then the GitHub release must be a normal, non-prerelease tag with a higher semver than the installed app, because the updater tracks the stable channel.
+There is one more release landmine. The desktop updater tracks the stable channel and expects a normal, non-prerelease GitHub release with a higher semver than the installed app. Upstream runs a separate nightly workflow with an `update-feed` release and a `nightly.json` pointer, which I intentionally skipped. Checking the "prerelease" box on GitHub by mistake breaks auto-updates for everyone with no fallback feed to catch them.
 
-Upstream also runs a nightly workflow with an `update-feed` release and a `nightly.json` pointer. I intentionally skip that pipeline. Clicking "prerelease" by mistake breaks auto-updates for anyone on the stable channel, and there is no nightly feed to fall back on.
+## Shipping the Android APK anyway
 
-Android has its own build path. The output is `Praxis-<version>-arm64.apk`, installed directly on the phone or over `adb install`. Building it from source means a clean production Expo prebuild in `apps/mobile`, followed by a Gradle release assemble pinned to `arm64-v8a`:
+Desktop at least finished its identity divorce. Android did not.
+
+Open `apps/mobile/app.config.ts` and you will find `androidPackage: "com.t3tools.t3code"` still sitting right there in the production variant, even though `packages/shared/src/brand.ts` already reserves `dev.praxis.mobile` for later. I kept upstream's package ID to postpone a larger mobile rebrand across native configs and deep links. The bill for that shortcut lands straight on the phone: the Praxis APK collides with the Play Store install of T3 Code, so you have to uninstall upstream first, and future APKs only update over builds signed with my local Android debug keystore.
+
+The mobile build also exposed a sneaky telemetry trap. Without a configured relay URL, Expo's native Observe hooks can try to dispatch before JavaScript turns telemetry off. So `app.config.ts` compiles `https://observe.invalid` into the native project when `T3CODE_RELAY_URL` is empty—relying on RFC 6761 so `.invalid` never resolves.
+
+Cutting the actual `Praxis-<version>-arm64.apk` is a two-step local incantation that disables mobile OTA updates and skips Gradle's vital release lint tasks so the build finishes on `arm64-v8a`:
 
 ```sh
 cd apps/mobile
-APP_VARIANT=production T3CODE_MOBILE_UPDATES_ENABLED=0 ./node_modules/.bin/expo prebuild --clean --platform android --no-install
+APP_VARIANT=production T3CODE_MOBILE_UPDATES_ENABLED=0 \
+  ./node_modules/.bin/expo prebuild --clean --platform android --no-install
 cd android && ORG_GRADLE_PROJECT_reactNativeArchitectures=arm64-v8a \
   ./gradlew assembleRelease -x lintVitalAnalyzeRelease -x lintVitalRelease
 ```
 
-Two build systems, two signing setups, and one person making sure the version strings line up before pushing assets. That is where a personal fork turns into release engineering.
+That does not even count the four-client tax every feature pays. Upstream's `AGENTS.md` calls out the repo's most common bug: a change that works on the client you tested and is missing everywhere else. Between `apps/web`, `apps/desktop`, `apps/mobile`, `apps/mobile-nitro`, `packages/client-runtime`, and `packages/contracts`, a small UI tweak has a way of turning into an afternoon of parity work, and on a solo fork nobody else is coming behind you to wire up mobile.
 
-## Self-signing puts trust in a folder you have to back up
+## What the fork actually bought
 
-This fork has no Apple Developer account, so `scripts/sign-local-mac.sh` signs the macOS bundle with a 10-year self-signed RSA code-signing certificate (`Praxis Local Signing`) stored in `~/.praxis-signing/praxis-local.p12`.
+For all the grumbling, I still prefer running Praxis on my own machine. My threads live in local SQLite, telemetry stays off unless someone explicitly passes both `T3CODE_TELEMETRY_HOST` and `T3CODE_TELEMETRY_KEY`, and `@Reviewer` sits in the sidebar ready to check diffs without another subscription.
 
-Gatekeeper flags the first launch as a result. You either right-click the app and pick **Open** once, or clear quarantine from a terminal:
+What surprised me is how little of "local-first" actually removes trust machinery. A hosted app hides code signing behind a corporate Apple Developer ID, notarization, and Play Store review. Self-hosting and self-distributing just moves all of that trust onto two files on my laptop: `~/.praxis-signing/praxis-local.p12` and a local Android debug keystore.
 
-```sh
-xattr -dr com.apple.quarantine "/Applications/Praxis (Beta).app"
-```
-
-The subtler snag hits on the second release. macOS Squirrel validates every downloaded update against the installed app's designated requirement. With a self-signed certificate, that requirement is the certificate hash. Build from source without `scripts/sign-local-mac.sh` and you get an ad-hoc signature that can never update itself. Lose `~/.praxis-signing` and generate a fresh cert, and installed copies keep downloading new ZIPs only to reject them on install. The only recovery is dragging a new DMG over the old app by hand.
-
-Android hits a related collision for a different reason. Desktop already moved to its own bundle ID (`dev.praxis.app`) and home directory (`~/.praxis`), so Praxis and upstream T3 Code can run side by side on macOS. In `apps/mobile/app.config.ts`, though, production Android still keeps upstream's `com.t3tools.t3code` package name and gets signed with my local Android debug keystore. Keeping the package ID avoids a larger mobile rebrand before I am ready for it, at the price of colliding with the Play Store install: you have to uninstall upstream T3 Code first, and updates only install over APKs signed by that same debug keystore.
-
-Even with those rough edges, I still want local-first tooling for coding agents. The server runs on my machine, the providers are CLIs I already pay for, and threads stay local. Upstream frames T3 Code as a bring-your-own-subscription alternative to apps like Claude Desktop and Conductor, and that is why I forked it. A hosted product hides code signing behind a paid developer account, notarization, and store review. Going local-first does not make distribution trust disappear; it just moves that trust into `~/.praxis-signing` and a local Android debug keystore.
-
-At my current scale, that trade is worth making, though every person who installs a build pays part of it in right-click workarounds and uninstall notes. What I still have not decided is how many people—or how many broken update cycles—it will take before paying for real signing credentials beats documenting manual DMG reinstalls. Until then, backing up `~/.praxis-signing` is release step zero.
+Right now the architecture plan names three pillars (Techne for clients, Logos for memory, and Argos for agent profiles and workflows), while most of what actually ships is the Argos profile and mention slice. Before I build the rest of that map, I have a much duller threshold to figure out: how many broken self-signed updates or uninstalled Play Store apps it takes before paying Apple $99 a year and finishing the `dev.praxis.mobile` rename beats documenting `xattr` commands in the README.
